@@ -1,0 +1,28 @@
+name: Deploy Ben Preview
+
+on:
+  push:
+    branches:
+      - Ben
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-ben-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Ben branch
+        uses: actions/checkout@v4
+
+      - name: Deploy Ben preview to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name jmb-business-solutions --branch Ben
