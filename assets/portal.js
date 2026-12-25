@@ -13,6 +13,9 @@ const loginMessage = document.querySelector("#login-message");
 const accountForm = document.querySelector("#account-form");
 const accountMessage = document.querySelector("#account-message");
 const accountSave = document.querySelector("#account-save");
+const recoveryForm = document.querySelector("#recovery-form");
+const recoveryMessage = document.querySelector("#recovery-message");
+const recoverySave = document.querySelector("#recovery-save");
 
 function showMessage(element, message, type = "") {
   element.textContent = message;
@@ -73,9 +76,7 @@ loginForm.addEventListener("submit", async (event) => {
   if (error) {
     showMessage(loginMessage, "Sign-in failed. Check your email and password, then try again.", "error");
   } else {
-    const authorized = await     if (!authorized && !loginMessage.textContent) {
-      showMessage(loginMessage, "This account is not authorized to access the owner dashboard.", "error");
-    }
+    await verifyOwnerAccess();
   }
 
   loginButton.disabled = false;
@@ -143,12 +144,6 @@ accountForm.addEventListener("submit", async (event) => {
   accountSave.disabled = false;
   accountSave.textContent = "Save Account Changes";
 });
-
-verifyOwnerAccess();
-
-const recoveryForm = document.querySelector("#recovery-form");
-const recoveryMessage = document.querySelector("#recovery-message");
-const recoverySave = document.querySelector("#recovery-save");
 
 recoveryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
