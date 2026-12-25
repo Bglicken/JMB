@@ -5,23 +5,94 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#10243a">
-  <title>Owner Portal | JM Business Solutions</title>
+  <title>Owner Dashboard | JM Business Solutions</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/styles.css">
   <style>
-    body{min-height:100vh;display:grid;place-items:center;background:#f1f5f8}.portal-shell{width:min(460px,calc(100% - 40px));background:#fff;padding:46px;box-shadow:0 22px 70px #10243a12}.portal-brand{display:flex;align-items:center;gap:12px;margin-bottom:40px}.portal-shell h1{font-size:34px;margin:0 0 12px}.portal-shell p{color:#667787;font-size:14px;line-height:1.8}.setup-notice{margin-top:28px;padding:16px;background:#fff7e8;border-left:3px solid #d69a38;color:#75551d;font-size:12px;line-height:1.7}.back-link{display:inline-block;margin-top:25px;color:#3979a8;font-size:13px;font-weight:700}.portal-label{font-size:10px;color:#3979a8;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:15px}
+    body{min-height:100vh;background:#f1f5f8;color:#182838}
+    .portal-wrap{width:min(1040px,calc(100% - 40px));margin:48px auto}
+    .portal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px;gap:20px}
+    .portal-brand{display:flex;align-items:center;gap:12px}
+    .portal-brand .brand-mark{display:grid;place-items:center;width:39px;height:39px;background:#10243a;color:white;font:800 15px Manrope;letter-spacing:-1px}
+    .portal-brand .brand-name{font:500 14px Manrope}
+    .portal-brand .brand-name strong{font-weight:800}
+    .portal-back{color:#3979a8;font-size:12px;font-weight:700}
+    .portal-card{background:#fff;border:1px solid #e3eaf0;padding:clamp(25px,5vw,48px);box-shadow:0 20px 60px #10243a0b}
+    .portal-kicker{color:#3979a8;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0 0 13px}
+    .portal-card h1{font:700 clamp(30px,5vw,44px)/1.12 Manrope;letter-spacing:-.05em;margin:0 0 12px}
+    .portal-copy{color:#667787;font-size:14px;line-height:1.8;max-width:620px}
+    .portal-form{max-width:430px;margin-top:28px}
+    .portal-field{display:flex;flex-direction:column;gap:8px;margin-bottom:17px}
+    .portal-field label{font-size:12px;font-weight:700;color:#30475b}
+    .portal-field input{width:100%;padding:13px 14px;border:1px solid #d8e1e8;background:#fbfcfd;color:#182838;font:14px "DM Sans",sans-serif;outline:none}
+    .portal-field input:focus{border-color:#3979a8;box-shadow:0 0 0 3px #3979a81a}
+    .portal-button{border:0;background:#10243a;color:#fff;padding:14px 19px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+    .portal-button:hover{background:#3979a8}
+    .portal-button:disabled{opacity:.6;cursor:wait}
+    .portal-link-button{border:0;background:none;color:#3979a8;font:700 12px "DM Sans",sans-serif;padding:12px 0;cursor:pointer}
+    .portal-message{min-height:22px;margin:15px 0 0;font-size:12px;line-height:1.6;color:#667787}
+    .portal-message.error{color:#a33b3b}.portal-message.success{color:#26734d}
+    .portal-hidden{display:none!important}
+    .portal-dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+    .portal-owner{color:#667787;font-size:13px;margin:0}
+    .portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+    .portal-tile{padding:24px;border:1px solid #e3eaf0;background:#fbfcfd}
+    .portal-tile h2{font:700 18px Manrope;letter-spacing:-.03em;margin:0 0 10px}
+    .portal-tile p{font-size:13px;line-height:1.7;color:#667787;margin:0}
+    .portal-account{margin-top:20px;border-top:1px solid #e3eaf0;padding-top:26px}
+    .portal-account h2{font:700 20px Manrope;margin:0 0 8px}
+    .portal-account .portal-form{margin-top:20px}
+    .portal-note{font-size:11px;color:#8493a0;line-height:1.7;margin-top:24px}
+    @media(max-width:650px){.portal-wrap{margin:25px auto}.portal-top{align-items:flex-start}.portal-grid{grid-template-columns:1fr}.portal-card{padding:25px}}
   </style>
+  <script type="module" src="../assets/portal.js"></script>
 </head>
 <body>
-  <main class="portal-shell">
-    <div class="portal-brand"><span class="brand-mark">JM</span><span class="brand-name">JM <strong>Business Solutions</strong></span></div>
-    <div class="portal-label">Owner workspace</div>
-    <h1>Business portal</h1>
-    <p>The private workspace for managing clients, projects, tasks, documents, and business performance.</p>
-    <div class="setup-notice"><strong>Setup in progress.</strong> Secure sign-in and data access controls have not been connected yet. This page is only a starter screen—do not enter credentials or private business information here.</div>
-    <a class="back-link" href="../">← Return to the public website</a>
+  <main class="portal-wrap">
+    <header class="portal-top">
+      <a class="portal-brand" href="../" aria-label="JM Business Solutions home"><span class="brand-mark">JM</span><span class="brand-name">JM <strong>Business Solutions</strong></span></a>
+      <a class="portal-back" href="../">Return To Website ↗</a>
+    </header>
+
+    <section class="portal-card" id="login-panel">
+      <p class="portal-kicker">Owner Workspace</p>
+      <h1>Welcome Back.</h1>
+      <p class="portal-copy">Sign in with an approved JM Business Solutions owner account to access the private workspace.</p>
+      <form class="portal-form" id="login-form">
+        <div class="portal-field"><label for="login-email">Email Address</label><input id="login-email" type="email" autocomplete="username" required></div>
+        <div class="portal-field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+        <button class="portal-button" id="login-button" type="submit">Sign In</button>
+        <button class="portal-link-button" id="forgot-password" type="button">Forgot Password?</button>
+        <p class="portal-message" id="login-message" role="status" aria-live="polite"></p>
+      </form>
+      <p class="portal-note">Owner access is invitation-only. There is no public account registration on this page.</p>
+    </section>
+
+    <section class="portal-card portal-hidden" id="dashboard-panel">
+      <div class="portal-dashboard-head">
+        <div><p class="portal-kicker">JM Business Solutions</p><h1>Owner Dashboard</h1><p class="portal-owner" id="owner-greeting">Signed in</p></div>
+        <button class="portal-button" id="sign-out" type="button">Sign Out</button>
+      </div>
+      <div class="portal-grid">
+        <article class="portal-tile"><h2>Business Overview</h2><p>Your shared business workspace is secured and ready for its next setup phase.</p></article>
+        <article class="portal-tile"><h2>Clients & Projects</h2><p>Client records, project tracking, and operational tools will be added here.</p></article>
+        <article class="portal-tile"><h2>Tasks & Planning</h2><p>Shared tasks and business planning will be connected to the protected database.</p></article>
+        <article class="portal-tile"><h2>Documents & Reports</h2><p>Private business documents and reporting will be added with owner-only access.</p></article>
+      </div>
+      <div class="portal-account">
+        <h2>Account Settings</h2>
+        <p class="portal-copy">Update your email address or password. Email changes may require verification from Supabase.</p>
+        <form class="portal-form" id="account-form">
+          <div class="portal-field"><label for="account-email">New Email Address</label><input id="account-email" type="email" autocomplete="email" placeholder="Leave blank to keep current email"></div>
+          <div class="portal-field"><label for="account-password">New Password</label><input id="account-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
+          <button class="portal-button" id="account-save" type="submit">Save Account Changes</button>
+          <p class="portal-message" id="account-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="portal-note">This workspace is accessible only to the two approved owner accounts. Do not share your sign-in credentials.</p>
+    </section>
   </main>
 </body>
 </html>
