@@ -24,5 +24,5 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: cfbb2ac9646acd3d8b54d7e30a0d8afc
           command: pages deploy . --project-name jmb-business-solutions --branch Ben
