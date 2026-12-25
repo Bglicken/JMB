@@ -6,6 +6,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const loginPanel = document.querySelector("#login-panel");
 const dashboardPanel = document.querySelector("#dashboard-panel");
+const recoveryPanel = document.querySelector("#recovery-panel");
 const loginForm = document.querySelector("#login-form");
 const loginButton = document.querySelector("#login-button");
 const loginMessage = document.querySelector("#login-message");
@@ -21,12 +22,14 @@ function showMessage(element, message, type = "") {
 function showLogin(message = "") {
   loginPanel.classList.remove("portal-hidden");
   dashboardPanel.classList.add("portal-hidden");
+  recoveryPanel.classList.add("portal-hidden");
   if (message) showMessage(loginMessage, message, "error");
 }
 
 function showDashboard(displayName, email) {
   loginPanel.classList.add("portal-hidden");
   dashboardPanel.classList.remove("portal-hidden");
+  recoveryPanel.classList.add("portal-hidden");
   document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName} · ${email}`;
   document.querySelector("#account-email").value = "";
   document.querySelector("#account-password").value = "";
@@ -70,8 +73,7 @@ loginForm.addEventListener("submit", async (event) => {
   if (error) {
     showMessage(loginMessage, "Sign-in failed. Check your email and password, then try again.", "error");
   } else {
-    const authorized = await verifyOwnerAccess();
-    if (!authorized && !loginMessage.textContent) {
+    const authorized = await     if (!authorized && !loginMessage.textContent) {
       showMessage(loginMessage, "This account is not authorized to access the owner dashboard.", "error");
     }
   }
@@ -143,3 +145,42 @@ accountForm.addEventListener("submit", async (event) => {
 });
 
 verifyOwnerAccess();
+
+const recoveryForm = document.querySelector("#recovery-form");
+const recoveryMessage = document.querySelector("#recovery-message");
+const recoverySave = document.querySelector("#recovery-save");
+
+recoveryForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const password = document.querySelector("#recovery-password").value;
+  if (password.length < 8) {
+    showMessage(recoveryMessage, "Use a password with at least 8 characters.", "error");
+    return;
+  }
+  recoverySave.disabled = true;
+  recoverySave.textContent = "Updating…";
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    showMessage(recoveryMessage, error.message, "error");
+  } else {
+    history.replaceState(null, "", window.location.pathname);
+    await verifyOwnerAccess();
+    showMessage(accountMessage, "Your password has been updated.", "success");
+  }
+  recoverySave.disabled = false;
+  recoverySave.textContent = "Update Password";
+});
+
+async function initializePortal() {
+  const { data: { session } } = await supabase.auth.getSession();
+  const isRecovery = window.location.hash.includes("type=recovery");
+  if (isRecovery && session) {
+    loginPanel.classList.add("portal-hidden");
+    dashboardPanel.classList.add("portal-hidden");
+    recoveryPanel.classList.remove("portal-hidden");
+    return;
+  }
+  await verifyOwnerAccess();
+}
+
+initializePortal();
