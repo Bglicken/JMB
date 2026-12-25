@@ -70,6 +70,17 @@
       <p class="portal-note">Owner access is invitation-only. There is no public account registration on this page.</p>
     </section>
 
+    <section class="portal-card portal-hidden" id="recovery-panel">
+      <p class="portal-kicker">Account Recovery</p>
+      <h1>Choose A New Password.</h1>
+      <p class="portal-copy">Enter a new password for your JM Business Solutions account.</p>
+      <form class="portal-form" id="recovery-form">
+        <div class="portal-field"><label for="recovery-password">New Password</label><input id="recovery-password" type="password" autocomplete="new-password" minlength="8" required></div>
+        <button class="portal-button" id="recovery-save" type="submit">Update Password</button>
+        <p class="portal-message" id="recovery-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
     <section class="portal-card portal-hidden" id="dashboard-panel">
       <div class="portal-dashboard-head">
         <div><p class="portal-kicker">JM Business Solutions</p><h1>Owner Dashboard</h1><p class="portal-owner" id="owner-greeting">Signed in</p></div>
