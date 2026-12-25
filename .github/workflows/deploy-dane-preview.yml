@@ -1,0 +1,28 @@
+name: Deploy Dane Preview
+
+on:
+  push:
+    branches:
+      - Dane
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-dane-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Dane branch
+        uses: actions/checkout@v4
+
+      - name: Deploy Dane preview to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: cfbb2ac9646acd3d8b54d7e30a0d8afc
+          command: pages deploy . --project-name jmb-business-solutions --branch Dane
