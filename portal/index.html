@@ -93,6 +93,51 @@
     .task-cancel{border:1px solid #d8e1e8;background:#fff;color:#526577;padding:12px 16px;font:700 11px "DM Sans",sans-serif;cursor:pointer}
     .task-modal:not(.portal-hidden){display:grid!important}
     @media(max-width:650px){.tasks-section{padding:20px 16px}.tasks-heading{align-items:flex-start}.task-stats{grid-template-columns:repeat(2,1fr)}.task-row{grid-template-columns:auto 1fr}.task-row-actions{grid-column:2}.task-form-grid{grid-template-columns:1fr}.task-field-full{grid-column:1}.task-schedule-label span{display:block}.task-schedule-label small{display:block;margin-top:4px}.task-modal-card{padding:22px 18px}}
+\n  
+    .finance-section{margin-top:28px;padding:30px;border:1px solid #e3eaf0;background:#fff}
+    .finance-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+    .finance-heading h2{font:700 26px Manrope;letter-spacing:-.04em;margin:0 0 8px}
+    .finance-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .finance-button{border:1px solid #d8e1e8;background:#fff;color:#25445f;padding:12px 14px;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+    .finance-button.primary{background:#10243a;border-color:#10243a;color:#fff}
+    .finance-button:hover{border-color:#3979a8;color:#3979a8}
+    .finance-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+    .finance-metric{padding:15px;background:#f5f8fa;border:1px solid #e8eef2;min-width:0}
+    .finance-metric span{display:block;color:#748493;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px}
+    .finance-metric strong{font:800 21px Manrope;color:#10243a;overflow-wrap:anywhere}
+    .finance-metric small{display:block;color:#8997a2;font-size:10px;margin-top:4px}
+    .finance-subheading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px}
+    .finance-subheading h3{font:700 17px Manrope;margin:0}
+    .finance-table-wrap{overflow-x:auto;border:1px solid #e8eef2}
+    .finance-table{width:100%;border-collapse:collapse;min-width:600px;text-align:left}
+    .finance-table th{background:#f5f8fa;color:#748493;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:11px 12px}
+    .finance-table td{padding:12px;border-top:1px solid #edf1f4;color:#43576a;font-size:11px}
+    .finance-table td:last-child{text-align:right;white-space:nowrap}
+    .finance-amount.income,.finance-amount.deposit{color:#26734d;font-weight:700}
+    .finance-amount.expense,.finance-amount.withdrawal{color:#a64d3c;font-weight:700}
+    .finance-empty{padding:22px;text-align:center;color:#8997a2;font-size:12px}
+    .finance-delete{border:1px solid #e2e8ed;background:#fff;color:#8a5960;padding:5px 8px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+    .owner-capital-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+    .owner-capital-card{padding:17px;border:1px solid #e3eaf0;background:#fbfcfd}
+    .owner-capital-card h4{font:700 14px Manrope;margin:0 0 12px}
+    .owner-capital-values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .owner-capital-values span{display:block;color:#8493a0;font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+    .owner-capital-values strong{display:block;color:#20364a;font:700 14px Manrope;margin-top:4px;overflow-wrap:anywhere}
+    .finance-note{margin:14px 0 0;color:#8493a0;font-size:10px;line-height:1.6}
+    .finance-modal{position:fixed;inset:0;z-index:35;background:#10243a99;display:grid;place-items:center;padding:18px;overflow-y:auto}
+    .finance-modal-card{width:min(560px,100%);max-height:calc(100vh - 36px);overflow-y:auto;background:#fff;padding:26px;box-shadow:0 25px 80px #10243a40}
+    .finance-modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+    .finance-modal-head h3{font:700 22px Manrope;margin:0}
+    .finance-close{border:0;background:none;color:#71808e;font-size:27px;cursor:pointer;line-height:1}
+    .finance-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .finance-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .finance-field.full{grid-column:1/-1}
+    .finance-field label{font-size:10px;font-weight:700;color:#30475b}
+    .finance-field input,.finance-field select,.finance-field textarea{width:100%;border:1px solid #d8e1e8;background:#fbfcfd;color:#182838;padding:11px 12px;font:12px "DM Sans",sans-serif;outline:none}
+    .finance-field textarea{resize:vertical}
+    .finance-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+    .finance-message{min-height:17px;color:#a33b3b;font-size:11px;margin:10px 0 0}
+    @media(max-width:650px){.finance-section{padding:20px 16px}.finance-metrics{grid-template-columns:repeat(2,1fr)}.owner-capital-grid{grid-template-columns:1fr}.finance-form-grid{grid-template-columns:1fr}.finance-field.full{grid-column:1}.finance-modal-card{padding:22px 18px}}
 \n  </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
@@ -139,6 +184,61 @@
         <article class="portal-tile"><h2>Tasks & Planning</h2><p>Shared tasks and business planning will be connected to the protected database.</p></article>
         <article class="portal-tile"><h2>Documents & Reports</h2><p>Private business documents and reporting will be added with owner-only access.</p></article>
       </div>
+      <section class="finance-section" id="finance-section">
+        <div class="finance-heading">
+          <div><p class="portal-kicker">Financial Tracking</p><h2>Business Overview</h2><p class="portal-copy">Keep operating business activity and resale/flipping activity separate, with one shared financial picture.</p></div>
+          <div class="finance-actions"><button class="finance-button primary" id="add-activity" type="button">+ Add Activity</button><button class="finance-button" id="add-capital-entry" type="button">+ Add Owner Deposit / Withdrawal</button></div>
+        </div>
+        <div class="finance-subheading"><h3>Operating Business</h3></div>
+        <div class="finance-metrics">
+          <div class="finance-metric"><span>Business Income</span><strong id="business-income">$0.00</strong><small>Recorded operating receipts</small></div>
+          <div class="finance-metric"><span>Business Expenses</span><strong id="business-expenses">$0.00</strong><small>Recorded operating costs</small></div>
+          <div class="finance-metric"><span>Business Net</span><strong id="business-net">$0.00</strong><small>Income minus expenses</small></div>
+        </div>
+        <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Entry</th><th>Amount</th><th></th></tr></thead><tbody id="business-activity-rows"><tr><td colspan="6" class="finance-empty">Loading business activity…</td></tr></tbody></table></div>
+        <div class="finance-subheading"><h3>Flipping &amp; Reselling</h3></div>
+        <div class="finance-metrics">
+          <div class="finance-metric"><span>Flipping Sales</span><strong id="flipping-income">$0.00</strong><small>Marketplace and resale income</small></div>
+          <div class="finance-metric"><span>Flipping Costs</span><strong id="flipping-expenses">$0.00</strong><small>Purchases, fees, and other costs</small></div>
+          <div class="finance-metric"><span>Flipping Net</span><strong id="flipping-net">$0.00</strong><small>Sales minus costs</small></div>
+        </div>
+        <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Description</th><th>Category / Platform</th><th>Entry</th><th>Amount</th><th></th></tr></thead><tbody id="flipping-activity-rows"><tr><td colspan="6" class="finance-empty">Loading flipping activity…</td></tr></tbody></table></div>
+        <div class="finance-subheading"><h3>Owner Contributions &amp; Withdrawals</h3></div>
+        <p class="portal-copy">Track money each owner personally puts into or takes out of JM Business Solutions.</p>
+        <div class="owner-capital-grid" id="owner-capital-summary"><div class="owner-capital-card">Loading owner balances…</div></div>
+        <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Owner</th><th>Type</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody id="owner-capital-rows"><tr><td colspan="6" class="finance-empty">Loading owner entries…</td></tr></tbody></table></div>
+        <p class="finance-note">Important: owner deposits and withdrawals are tracked separately from business income and expenses. Deposits do not count as revenue, and withdrawals do not count as operating expenses. Entries are shared between Ben and Dane.</p>
+      </section>
+      <section class="finance-modal portal-hidden" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
+        <form class="finance-modal-card" id="activity-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Financial Activity</p><h3 id="activity-modal-title">Add Activity</h3></div><button class="finance-close" id="activity-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field"><label for="activity-type">Activity Area</label><select id="activity-type"><option value="business">Operating Business</option><option value="flipping">Flipping / Reselling</option></select></div>
+            <div class="finance-field"><label for="activity-direction">Entry Type</label><select id="activity-direction"><option value="income">Income / Sale</option><option value="expense">Expense / Purchase</option></select></div>
+            <div class="finance-field"><label for="activity-amount">Amount ($)</label><input id="activity-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+            <div class="finance-field"><label for="activity-date">Date</label><input id="activity-date" type="date" required></div>
+            <div class="finance-field"><label for="activity-category">Category</label><input id="activity-category" maxlength="80" placeholder="Service revenue, inventory, fees…"></div>
+            <div class="finance-field"><label for="activity-platform">Platform / Source (optional)</label><input id="activity-platform" maxlength="100" placeholder="Facebook Marketplace, etc."></div>
+            <div class="finance-field full"><label for="activity-description">Description</label><input id="activity-description" maxlength="180" required placeholder="What was bought, sold, or paid for?"></div>
+          </div>
+          <p class="finance-message" id="activity-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="activity-cancel" type="button">Cancel</button><button class="portal-button" id="activity-save" type="submit">Save Activity</button></div>
+        </form>
+      </section>
+      <section class="finance-modal portal-hidden" id="capital-modal" role="dialog" aria-modal="true" aria-labelledby="capital-modal-title">
+        <form class="finance-modal-card" id="capital-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Owner Capital</p><h3 id="capital-modal-title">Add Owner Entry</h3></div><button class="finance-close" id="capital-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field"><label for="capital-owner">Owner</label><select id="capital-owner" required></select></div>
+            <div class="finance-field"><label for="capital-type">Entry Type</label><select id="capital-type"><option value="deposit">Deposit / Contribution</option><option value="withdrawal">Withdrawal</option></select></div>
+            <div class="finance-field"><label for="capital-amount">Amount ($)</label><input id="capital-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+            <div class="finance-field"><label for="capital-date">Date</label><input id="capital-date" type="date" required></div>
+            <div class="finance-field full"><label for="capital-note">Note (optional)</label><textarea id="capital-note" rows="2" maxlength="500" placeholder="Reason or details…"></textarea></div>
+          </div>
+          <p class="finance-message" id="capital-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="capital-cancel" type="button">Cancel</button><button class="portal-button" id="capital-save" type="submit">Save Owner Entry</button></div>
+        </form>
+      </section>
       <section class="tasks-section" id="tasks-section">
         <div class="tasks-heading">
           <div><p class="portal-kicker">Stay Organized</p><h2>Tasks &amp; Planning</h2><p class="portal-copy">Create shared tasks, set deadlines, schedule work, and keep ownership clear.</p></div>
