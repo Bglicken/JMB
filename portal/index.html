@@ -197,7 +197,7 @@
   <main class="portal-wrap">
     <header class="portal-top">
       <a class="portal-brand" href="../" aria-label="JM Business Solutions home"><span class="brand-mark">JM</span><span class="brand-name">JM <strong>Business Solutions</strong></span></a>
-      <details class="portal-menu" id="portal-menu">
+      <details class="portal-menu portal-hidden" id="portal-menu">
         <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
         <nav class="portal-menu-panel" aria-label="Main navigation">
           <a href="../">Main Website</a>
@@ -240,10 +240,10 @@
       <section class="overview-section" id="overview-section">
         <div class="overview-heading"><p class="portal-kicker">At A Glance</p><h2>Business Overview</h2><p class="portal-copy">A quick look at the numbers and work that need your attention.</p></div>
         <div class="overview-grid">
-          <article class="overview-card"><span>Operating Business Net</span><strong id="overview-business-net">$0.00</strong><small>Income minus expenses</small></article>
-          <article class="overview-card"><span>Flipping &amp; Reselling Net</span><strong id="overview-flipping-net">$0.00</strong><small>Sales minus costs</small></article>
-          <article class="overview-card"><span>Owner Capital Net In</span><strong id="overview-owner-capital">$0.00</strong><small>Deposits minus withdrawals</small></article>
-          <article class="overview-card"><span>Open Tasks</span><strong id="overview-open-tasks">0</strong><small id="overview-due-tasks">0 due today</small></article>
+          <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Operating Business Net</span><strong id="overview-business-net">$0.00</strong><small>Income minus expenses</small></article>
+          <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Flipping &amp; Reselling Net</span><strong id="overview-flipping-net">$0.00</strong><small>Sales minus costs</small></article>
+          <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Owner Capital Net In</span><strong id="overview-owner-capital">$0.00</strong><small>Deposits minus withdrawals</small></article>
+          <article class="overview-card" data-nav-section="tasks" role="button" tabindex="0"><span>Open Tasks</span><strong id="overview-open-tasks">0</strong><small id="overview-due-tasks">0 due today</small></article>
         </div>
         <section class="today-todo" id="today-todo-section">
           <div class="today-todo-heading"><div><p class="portal-kicker">Your Next Steps</p><h3>Today’s To-Do</h3><p class="portal-copy">Tasks assigned to you or left unassigned.</p></div><button type="button" class="today-view-all" id="today-view-all">View All Tasks →</button></div>
