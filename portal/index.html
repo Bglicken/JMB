@@ -181,7 +181,121 @@
       <div class="portal-grid">
         <article class="portal-tile"><h2>Business Overview</h2><p>Review operating business income and expenses separately from flipping and resale activity, and track each owner’s contributions and withdrawals.</p></article>
         <article class="portal-tile"><h2>Clients & Projects</h2><p>Client records, project tracking, and operational tools will be added here.</p></article>
-        <article class="portal-tile"><h2>Tasks & Planning</h2><p>Shared tasks and business planning will be connected to the protected database.</p></article>
+        <article class="portal-tile"><h2>Documents & Reports</h2><p>Private business documents and reporting will be added with owner-only access.</p></article>
+      </div>
+      <section class="finance-section" id="finance-section">
+        <div class="finance-heading">
+          <div><p class="portal-kicker">Financial Tracking</p><h2>Business Overview</h2><p class="portal-copy">Keep operating business activity and resale/flipping activity separate, with one shared financial picture.</p></div>
+          <div class="finance-actions"><button class="finance-button primary" id="add-activity" type="button">+ Add Activity</button><button class="finance-button" id="add-capital-entry" type="button">+ Add Owner Deposit / Withdrawal</button></div>
+        </div>
+        <div class="finance-subheading"><h3>Operating Business</h3></div>
+        <div class="finance-metrics">
+          <div class="finance-metric"><span>Business Income</span><strong id="business-income">$0.00</strong><small>Recorded operating receipts</small></div>
+          <div class="finance-metric"><span>Business Expenses</span><strong id="business-expenses">$0.00</strong><small>Recorded operating costs</small></div>
+          <div class="finance-metric"><span>Business Net</span><strong id="business-net">$0.00</strong><small>Income minus expenses</small></div>
+        </div>
+        <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Entry</th><th>Amount</th><th></th></tr></thead><tbody id="business-activity-rows"><tr><td colspan="6" class="finance-empty">Loading business activity…</td></tr></tbody></table></div>
+        <div class="finance-subheading"><h3>Flipping &amp; Reselling</h3></div>
+        <div class="finance-metrics">
+          <div class="finance-metric"><span>Flipping Sales</span><strong id="flipping-income">$0.00</strong><small>Marketplace and resale income</small></div>
+          <div class="finance-metric"><span>Flipping Costs</span><strong id="flipping-expenses">$0.00</strong><small>Purchases, fees, and other costs</small></div>
+          <div class="finance-metric"><span>Flipping Net</span><strong id="flipping-net">$0.00</strong><small>Sales minus costs</small></div>
+        </div>
+        <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Description</th><th>Category / Platform</th><th>Entry</th><th>Amount</th><th></th></tr></thead><tbody id="flipping-activity-rows"><tr><td colspan="6" class="finance-empty">Loading flipping activity…</td></tr></tbody></table></div>
+        <div class="finance-subheading"><h3>Owner Contributions &amp; Withdrawals</h3></div>
+        <p class="portal-copy">Track money each owner personally puts into or takes out of JM Business Solutions.</p>
+        <div class="owner-capital-grid" id="owner-capital-summary"><div class="owner-capital-card">Loading owner balances…</div></div>
+        <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Owner</th><th>Type</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody id="owner-capital-rows"><tr><td colspan="6" class="finance-empty">Loading owner entries…</td></tr></tbody></table></div>
+        <p class="finance-note">Important: owner deposits and withdrawals are tracked separately from business income and expenses. Deposits do not count as revenue, and withdrawals do not count as operating expenses. Entries are shared between Ben and Dane.</p>
+      </section>
+      <section class="finance-modal portal-hidden" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
+        <form class="finance-modal-card" id="activity-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Financial Activity</p><h3 id="activity-modal-title">Add Activity</h3></div><button class="finance-close" id="activity-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field"><label for="activity-type">Activity Area</label><select id="activity-type"><option value="business">Operating Business</option><option value="flipping">Flipping / Reselling</option></select></div>
+            <div class="finance-field"><label for="activity-direction">Entry Type</label><select id="activity-direction"><option value="income">Income / Sale</option><option value="expense">Expense / Purchase</option></select></div>
+            <div class="finance-field"><label for="activity-amount">Amount ($)</label><input id="activity-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+            <div class="finance-field"><label for="activity-date">Date</label><input id="activity-date" type="date" required></div>
+            <div class="finance-field"><label for="activity-category">Category</label><input id="activity-category" maxlength="80" placeholder="Service revenue, inventory, fees…"></div>
+            <div class="finance-field"><label for="activity-platform">Platform / Source (optional)</label><input id="activity-platform" maxlength="100" placeholder="Facebook Marketplace, etc."></div>
+            <div class="finance-field full"><label for="activity-description">Description</label><input id="activity-description" maxlength="180" required placeholder="What was bought, sold, or paid for?"></div>
+          </div>
+          <p class="finance-message" id="activity-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="activity-cancel" type="button">Cancel</button><button class="portal-button" id="activity-save" type="submit">Save Activity</button></div>
+        </form>
+      </section>
+      <section class="finance-modal portal-hidden" id="capital-modal" role="dialog" aria-modal="true" aria-labelledby="capital-modal-title">
+        <form class="finance-modal-card" id="capital-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Owner Capital</p><h3 id="capital-modal-title">Add Owner Entry</h3></div><button class="finance-close" id="capital-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field"><label for="capital-owner">Owner</label><select id="capital-owner" required></select></div>
+            <div class="finance-field"><label for="capital-type">Entry Type</label><select id="capital-type"><option value="deposit">Deposit / Contribution</option><option value="withdrawal">Withdrawal</option></select></div>
+            <div class="finance-field"><label for="capital-amount">Amount ($)</label><input id="capital-amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+            <div class="finance-field"><label for="capital-date">Date</label><input id="capital-date" type="date" required></div>
+            <div class="finance-field full"><label for="capital-note">Note (optional)</label><textarea id="capital-note" rows="2" maxlength="500" placeholder="Reason or details…"></textarea></div>
+          </div>
+          <p class="finance-message" id="capital-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="capital-cancel" type="button">Cancel</button><button class="portal-button" id="capital-save" type="submit">Save Owner Entry</button></div>
+        </form>
+      </section>
+      <section class="tasks-section" id="tasks-section">
+        <div class="tasks-heading">
+          <div><p class="portal-kicker">Stay Organized</p><h2>Tasks &amp; Planning</h2><p class="portal-copy">Create shared tasks, set deadlines, schedule work, and keep ownership clear.</p></div>
+          <button class="portal-button" id="add-task" type="button">+ Add Task</button>
+        </div>
+        <div class="task-stats" id="task-stats">
+          <div><strong id="task-open-count">0</strong><span>Open Tasks</span></div>
+          <div><strong id="task-due-count">0</strong><span>Due Today</span></div>
+          <div><strong id="task-scheduled-count">0</strong><span>Scheduled</span></div>
+          <div><strong id="task-done-count">0</strong><span>Completed</span></div>
+        </div>
+        <div class="task-toolbar">
+          <div class="task-filters">
+            <button class="task-filter is-active" data-task-filter="all" type="button">All</button>
+            <button class="task-filter" data-task-filter="todo" type="button">To Do</button>
+            <button class="task-filter" data-task-filter="in_progress" type="button">In Progress</button>
+            <button class="task-filter" data-task-filter="completed" type="button">Completed</button>
+          </div>
+          <select id="task-assignee-filter" aria-label="Filter tasks by assignee"><option value="all">Everyone</option></select>
+        </div>
+        <div class="tasks-list" id="tasks-list" aria-live="polite"><p class="task-empty">Loading shared tasks…</p></div>
+        <p class="task-footnote">Tasks are shared between active JM owners. Scheduled tasks include a start and end time; deadlines can be set independently.</p>
+      </section>
+
+      <section class="task-modal portal-hidden" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+        <form class="task-modal-card" id="task-form">
+          <div class="task-modal-heading"><div><p class="portal-kicker">Task Details</p><h2 id="task-modal-title">Create A Task</h2></div><button class="task-close" id="task-close" type="button" aria-label="Close">×</button></div>
+          <div class="task-form-grid">
+            <div class="task-field task-field-full"><label for="task-title">Task Name *</label><input id="task-title" maxlength="180" required placeholder="What needs to get done?"></div>
+            <div class="task-field task-field-full"><label for="task-description">Details</label><textarea id="task-description" rows="3" placeholder="Add notes or context…"></textarea></div>
+            <div class="task-field"><label for="task-assignee">Assign To</label><select id="task-assignee"><option value="">Unassigned</option></select></div>
+            <div class="task-field"><label for="task-priority">Priority</label><select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div>
+            <div class="task-field"><label for="task-status">Status</label><select id="task-status"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="completed">Completed</option></select></div>
+            <div class="task-field"><label for="task-due-date">Due Date</label><input id="task-due-date" type="date"></div>
+            <div class="task-field task-field-full task-schedule-label"><span>Schedule As A Calendar Event <small>Optional — add a start and end time.</small></span></div>
+            <div class="task-field"><label for="task-start">Start</label><input id="task-start" type="datetime-local"></div>
+            <div class="task-field"><label for="task-end">End</label><input id="task-end" type="datetime-local"></div>
+          </div>
+          <p class="task-form-message" id="task-form-message" role="status"></p>
+          <div class="task-modal-actions"><button class="task-cancel" id="task-cancel" type="button">Cancel</button><button class="portal-button" id="task-save" type="submit">Save Task</button></div>
+        </form>
+      </section>
+
+      <div class="portal-account">
+        <h2>Account Settings</h2>
+        <p class="portal-copy">Update your email address or password. Email changes may require verification from Supabase.</p>
+        <form class="portal-form" id="account-form">
+          <div class="portal-field"><label for="account-email">New Email Address</label><input id="account-email" type="email" autocomplete="email" placeholder="Leave blank to keep current email"></div>
+          <div class="portal-field"><label for="account-password">New Password</label><input id="account-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
+          <button class="portal-button" id="account-save" type="submit">Save Account Changes</button>
+          <p class="portal-message" id="account-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <p class="portal-note">This workspace is accessible only to the two approved owner accounts. Do not share your sign-in credentials.</p>
+    </section>
+  </main>
+</body>
+</html>
         <article class="portal-tile"><h2>Documents & Reports</h2><p>Private business documents and reporting will be added with owner-only access.</p></article>
       </div>
       <section class="finance-section" id="finance-section">
