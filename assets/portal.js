@@ -253,7 +253,7 @@ function renderTasks() {
 async function loadTasks() {
   if (!currentUserId || !taskList) return;
   taskList.innerHTML = '<p class="task-empty">Loading shared tasks…</p>';
-  const results = await Promise.all([supabase.rpc("list_task_assignees"),supabase.from("tasks").select("*").order("created_at",{ascending:false})]);
+  const results = await Promise.all([supabase.from("owner_access").select("owner_id,display_name").eq("is_active",true),supabase.from("tasks").select("*").order("created_at",{ascending:false})]);
   if (results[0].error || results[1].error) {
     taskList.innerHTML = '<p class="task-empty">Unable to load tasks. Refresh the page and try again.</p>';
     return;
