@@ -366,7 +366,11 @@ function financeEscape(value) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
   });
 }
-function financeToday() {\n  const now=new Date();\n  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");\n}\nfunction financeMoney(value) {
+function financeToday() {
+  const now=new Date();
+  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+}
+function financeMoney(value) {
   return new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(value)||0);
 }
 function financeDate(value) {
