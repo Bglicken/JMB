@@ -27,7 +27,7 @@ function showLogin(message = "") {
   dashboardPanel.classList.add("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
   document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
-  document.querySelector("#portal-menu")?.classList.remove("is-hidden");
+  document.querySelector("#portal-menu")?.classList.add("portal-hidden");
   if (message) showMessage(loginMessage, message, "error");
 }
 
@@ -43,7 +43,7 @@ function showDashboard(displayName, email) {
   dashboardPanel.classList.remove("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
   document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
-  document.querySelector("#portal-menu")?.classList.remove("is-hidden");
+  document.querySelector("#portal-menu")?.classList.remove("portal-hidden");
   document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName}`;
   document.querySelector("#account-email").value = "";
   document.querySelector("#account-password").value = "";
@@ -391,13 +391,14 @@ document.querySelector("#today-todo-section")?.addEventListener("click",function
 });
 document.querySelector("#today-view-all")?.addEventListener("click",function(){navigateToTasks(null);});
 document.querySelectorAll("[data-nav-section]").forEach(function(card){
-  card.addEventListener("click",function(){
+  const navigate=function(){
     const section=card.dataset.navSection;
-    const target=section==="financials"?"#financials-tab":"#tasks-tab";
-    const tab=document.querySelector(target);
+    const tab=document.querySelector(section==="financials"?"#financials-tab":"#tasks-tab");
     if(tab){tab.open=true;localStorage.setItem("jmb-dashboard-tab-"+tab.id,"open");}
     document.querySelector(section==="financials"?"#finance-section":"#tasks-section")?.scrollIntoView({behavior:"smooth",block:"start"});
-  });
+  };
+  card.addEventListener("click",navigate);
+  card.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();navigate();}});
 });
 taskList?.addEventListener("click",async function(event) {
   const edit=event.target.closest("[data-task-edit]");
