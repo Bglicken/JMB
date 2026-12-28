@@ -29,6 +29,13 @@ function showLogin(message = "") {
   if (message) showMessage(loginMessage, message, "error");
 }
 
+let currentUserId = null;
+let currentOwnerName = "";
+let taskAssignees = [];
+let sharedTasks = [];
+let activeTaskFilter = 'all';
+let editingTaskId = null;
+
 function showDashboard(displayName, email) {
   loginPanel.classList.add("portal-hidden");
   dashboardPanel.classList.remove("portal-hidden");
@@ -37,6 +44,8 @@ function showDashboard(displayName, email) {
   document.querySelector("#account-email").value = "";
   document.querySelector("#account-password").value = "";
   showMessage(accountMessage, "");
+  loadTasks();
+  loadFinancials();
 }
 
 async function verifyOwnerAccess() {
@@ -59,6 +68,8 @@ async function verifyOwnerAccess() {
     return false;
   }
 
+  currentUserId = user.id;
+  currentOwnerName = owner.display_name;
   showDashboard(owner.display_name, user.email || "");
   return true;
 }
@@ -164,6 +175,360 @@ recoveryForm.addEventListener("submit", async (event) => {
   }
   recoverySave.disabled = false;
   recoverySave.textContent = "Update Password";
+});
+
+
+// Shared Tasks & Planning
+const taskModal = document.querySelector("#task-modal");
+const taskForm = document.querySelector("#task-form");
+const taskList = document.querySelector("#tasks-list");
+const taskSave = document.querySelector("#task-save");
+const taskFormMessage = document.querySelector("#task-form-message");
+
+function escapeTaskText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+  });
+}
+function localDateTimeValue(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+}
+function formatTaskDate(value) {
+  if (!value) return "";
+  const date = new Date(value + (String(value).length === 10 ? "T12:00:00" : ""));
+  return date.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function formatTaskTime(value) {
+  return value ? new Date(value).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : "";
+}
+function taskAssigneeName(id) {
+  return taskAssignees.find(function(person){return person.owner_id===id;})?.display_name || "Unassigned";
+}
+function populateTaskAssignees() {
+  const options = taskAssignees.map(function(person) {
+    return '<option value="' + escapeTaskText(person.owner_id) + '">' + escapeTaskText(person.display_name) + '</option>';
+  }).join("");
+  document.querySelector("#task-assignee").innerHTML = '<option value="">Unassigned</option>' + options;
+  document.querySelector("#task-assignee-filter").innerHTML = '<option value="all">Everyone</option><option value="unassigned">Unassigned</option>' + options;
+}
+function renderTaskStats() {
+  const today = financeToday();
+  document.querySelector("#task-open-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed";}).length;
+  document.querySelector("#task-due-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.due_date===today;}).length;
+  document.querySelector("#task-scheduled-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.starts_at;}).length;
+  document.querySelector("#task-done-count").textContent = sharedTasks.filter(function(t){return t.status==="completed";}).length;
+}
+function renderTasks() {
+  renderTaskStats();
+  const assigneeFilter = document.querySelector("#task-assignee-filter").value;
+  let tasks = sharedTasks.slice();
+  if (activeTaskFilter !== "all") tasks = tasks.filter(function(t){return t.status===activeTaskFilter;});
+  if (assigneeFilter === "unassigned") tasks = tasks.filter(function(t){return !t.assignee_id;});
+  else if (assigneeFilter !== "all") tasks = tasks.filter(function(t){return t.assignee_id===assigneeFilter;});
+  tasks.sort(function(a,b) {
+    if (a.status==="completed" && b.status!=="completed") return 1;
+    if (b.status==="completed" && a.status!=="completed") return -1;
+    const da = a.starts_at || (a.due_date ? a.due_date+"T23:59:59" : "9999");
+    const db = b.starts_at || (b.due_date ? b.due_date+"T23:59:59" : "9999");
+    return da.localeCompare(db);
+  });
+  if (!tasks.length) {
+    taskList.innerHTML = '<p class="task-empty">' + (sharedTasks.length ? "No tasks match these filters." : "No tasks yet. Add your first task to get planning.") + '</p>';
+    return;
+  }
+  taskList.innerHTML = tasks.map(function(task) {
+    const due = task.due_date ? '<span>Due ' + escapeTaskText(formatTaskDate(task.due_date)) + '</span>' : "";
+    const schedule = task.starts_at ? '<span>◷ ' + escapeTaskText(formatTaskDate(task.starts_at.slice(0,10))) + ' · ' + escapeTaskText(formatTaskTime(task.starts_at)) + (task.ends_at ? '–' + escapeTaskText(formatTaskTime(task.ends_at)) : '') + '</span>' : "";
+    const overdue = task.due_date && task.status!=="completed" && task.due_date<new Date().toLocaleDateString("en-CA");
+    const statusLabel = task.status==="in_progress" ? "In Progress" : task.status==="todo" ? "To Do" : "Completed";
+    return '<article class="task-row" data-task-id="' + escapeTaskText(task.id) + '">' +
+      '<input class="task-check" type="checkbox" data-task-complete="' + escapeTaskText(task.id) + '" aria-label="Mark task complete" ' + (task.status==="completed" ? "checked" : "") + '>' +
+      '<div class="task-main"><div class="task-title-line"><span class="task-title ' + (task.status==="completed" ? "is-complete" : "") + '">' + escapeTaskText(task.title) + '</span><span class="task-tag ' + escapeTaskText(task.priority) + '">' + escapeTaskText(task.priority) + '</span><span class="task-tag ' + escapeTaskText(task.status) + '">' + statusLabel + '</span></div>' +
+      (task.description ? '<p class="task-description">' + escapeTaskText(task.description) + '</p>' : "") +
+      '<div class="task-meta"><span>Assigned: ' + escapeTaskText(taskAssigneeName(task.assignee_id)) + '</span>' +
+      (due ? '<span class="' + (overdue ? "task-overdue" : "") + '">' + due + '</span>' : "") + schedule + '</div></div>' +
+      '<div class="task-row-actions">' + (task.starts_at ? '<button type="button" data-task-calendar="' + escapeTaskText(task.id) + '">Add To Calendar</button>' : "") +
+      '<button type="button" data-task-edit="' + escapeTaskText(task.id) + '">Edit</button><button type="button" data-task-delete="' + escapeTaskText(task.id) + '">Delete</button></div></article>';
+  }).join("");
+}
+async function loadTasks() {
+  if (!currentUserId || !taskList) return;
+  taskList.innerHTML = '<p class="task-empty">Loading shared tasks…</p>';
+  const results = await Promise.all([supabase.from("owner_access").select("owner_id,display_name").eq("is_active",true),supabase.from("tasks").select("*").order("created_at",{ascending:false})]);
+  if (results[0].error || results[1].error) {
+    taskList.innerHTML = '<p class="task-empty">Unable to load tasks. Refresh the page and try again.</p>';
+    return;
+  }
+  taskAssignees = results[0].data || [];
+  sharedTasks = results[1].data || [];
+  populateTaskAssignees();
+  renderTasks();
+}
+function openTaskModal(task) {
+  editingTaskId = task ? task.id : null;
+  taskForm.reset();
+  taskFormMessage.textContent = "";
+  document.querySelector("#task-modal-title").textContent = task ? "Edit Task" : "Create A Task";
+  document.querySelector("#task-title").value = task ? task.title : "";
+  document.querySelector("#task-description").value = task ? task.description : "";
+  document.querySelector("#task-assignee").value = task ? (task.assignee_id || "") : "";
+  document.querySelector("#task-priority").value = task ? task.priority : "normal";
+  document.querySelector("#task-status").value = task ? task.status : "todo";
+  document.querySelector("#task-due-date").value = task ? (task.due_date || "") : "";
+  document.querySelector("#task-start").value = task ? localDateTimeValue(task.starts_at) : "";
+  document.querySelector("#task-end").value = task ? localDateTimeValue(task.ends_at) : "";
+  taskSave.textContent = task ? "Save Changes" : "Save Task";
+  taskModal.classList.remove("portal-hidden");
+  document.querySelector("#task-title").focus();
+}
+function closeTaskModal() {
+  taskModal.classList.add("portal-hidden");
+  editingTaskId = null;
+}
+function downloadTaskCalendar(task) {
+  if (!task.starts_at) return;
+  const start = new Date(task.starts_at);
+  const end = task.ends_at ? new Date(task.ends_at) : new Date(start.getTime()+3600000);
+  const toIcs = function(date){return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");};
+  const esc = function(value){return String(value||"").replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/;/g,"\\;").replace(/\n/g,"\\n");};
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JM Business Solutions//Tasks//EN","BEGIN:VEVENT","UID:"+task.id+"@jmb-business-solutions","DTSTAMP:"+toIcs(new Date()),"DTSTART:"+toIcs(start),"DTEND:"+toIcs(end),"SUMMARY:"+esc(task.title),"DESCRIPTION:"+esc(task.description),"END:VEVENT","END:VCALENDAR"];
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href=url; link.download=(task.title.replace(/[^a-z0-9-_]+/gi,"-").slice(0,60)||"jm-task")+".ics";
+  link.click(); URL.revokeObjectURL(url);
+}
+document.querySelector("#add-task")?.addEventListener("click",function(){openTaskModal(null);});
+document.querySelector("#task-close")?.addEventListener("click",closeTaskModal);
+document.querySelector("#task-cancel")?.addEventListener("click",closeTaskModal);
+taskModal?.addEventListener("click",function(event){if(event.target===taskModal) closeTaskModal();});
+document.querySelectorAll("[data-task-filter]").forEach(function(button) {
+  button.addEventListener("click",function(){
+    activeTaskFilter=button.dataset.taskFilter;
+    document.querySelectorAll("[data-task-filter]").forEach(function(item){item.classList.toggle("is-active",item===button);});
+    renderTasks();
+  });
+});
+document.querySelector("#task-assignee-filter")?.addEventListener("change",renderTasks);
+taskList?.addEventListener("click",async function(event) {
+  const edit=event.target.closest("[data-task-edit]");
+  const remove=event.target.closest("[data-task-delete]");
+  const calendar=event.target.closest("[data-task-calendar]");
+  if (edit) {const task=sharedTasks.find(function(t){return t.id===edit.dataset.taskEdit;});if(task) openTaskModal(task);}
+  if (calendar) {const task=sharedTasks.find(function(t){return t.id===calendar.dataset.taskCalendar;});if(task) downloadTaskCalendar(task);}
+  if (remove) {
+    const task=sharedTasks.find(function(t){return t.id===remove.dataset.taskDelete;});
+    if(task && window.confirm('Delete "'+task.title+'"?')) {
+      const result=await supabase.from("tasks").delete().eq("id",task.id);
+      if(result.error) window.alert("Unable to delete this task. Please try again."); else await loadTasks();
+    }
+  }
+});
+taskList?.addEventListener("change",async function(event) {
+  const checkbox=event.target.closest("[data-task-complete]");
+  if(!checkbox) return;
+  const result=await supabase.from("tasks").update({status:checkbox.checked?"completed":"todo"}).eq("id",checkbox.dataset.taskComplete);
+  if(result.error){window.alert("Unable to update this task. Please try again.");checkbox.checked=!checkbox.checked;} else await loadTasks();
+});
+taskForm?.addEventListener("submit",async function(event) {
+  event.preventDefault();
+  const startValue=document.querySelector("#task-start").value;
+  const endValue=document.querySelector("#task-end").value;
+  if(startValue && !endValue){taskFormMessage.textContent="Add an end time for this scheduled task.";return;}
+  if(!startValue && endValue){taskFormMessage.textContent="Add a start time or clear the end time.";return;}
+  if(startValue && endValue && new Date(endValue)<=new Date(startValue)){taskFormMessage.textContent="The end time must be after the start time.";return;}
+  const payload={
+    title:document.querySelector("#task-title").value.trim(),
+    description:document.querySelector("#task-description").value.trim(),
+    assignee_id:document.querySelector("#task-assignee").value||null,
+    priority:document.querySelector("#task-priority").value,
+    status:document.querySelector("#task-status").value,
+    due_date:document.querySelector("#task-due-date").value||null,
+    starts_at:startValue?new Date(startValue).toISOString():null,
+    ends_at:endValue?new Date(endValue).toISOString():null
+  };
+  taskSave.disabled=true;taskSave.textContent="Saving…";taskFormMessage.textContent="";
+  const result=editingTaskId
+    ? await supabase.from("tasks").update(payload).eq("id",editingTaskId)
+    : await supabase.from("tasks").insert({...payload,created_by:currentUserId});
+  taskSave.disabled=false;taskSave.textContent=editingTaskId?"Save Changes":"Save Task";
+  if(result.error){taskFormMessage.textContent="Unable to save this task. Please check your connection and try again.";return;}
+  closeTaskModal();await loadTasks();
+});
+
+
+// Business Overview: operating activity, flipping activity, and owner capital ledger.
+let financeOwners = [];
+let activityRecords = [];
+let capitalEntries = [];
+
+function financeEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+  });
+}
+function financeToday() {
+  const now=new Date();
+  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+}
+function financeMoney(value) {
+  return new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(value)||0);
+}
+function financeDate(value) {
+  if (!value) return "—";
+  return new Date(value+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function financeOwnerName(id) {
+  return financeOwners.find(function(owner){return owner.owner_id===id;})?.display_name || "Former Owner";
+}
+function financeSetMessage(id,message) {
+  document.querySelector("#"+id).textContent=message||"";
+}
+function openFinanceModal(id) {
+  const modal=document.querySelector("#"+id);
+  modal.classList.remove("portal-hidden");
+}
+function closeFinanceModal(id) {
+  document.querySelector("#"+id).classList.add("portal-hidden");
+}
+function renderActivityRows(type,targetId) {
+  const rows=activityRecords.filter(function(item){return item.activity_type===type;});
+  const target=document.querySelector("#"+targetId);
+  if(!rows.length){target.innerHTML='<tr><td colspan="6" class="finance-empty">No '+(type==="business"?"business":"flipping")+' activity recorded yet.</td></tr>';return;}
+  target.innerHTML=rows.map(function(item){
+    const label=item.direction==="income"?"Income":"Expense";
+    const amountClass=item.direction==="income"?"income":"expense";
+    const category=[item.category,item.platform].filter(Boolean).join(" · ");
+    return '<tr><td>'+financeEscape(financeDate(item.occurred_on))+'</td><td>'+financeEscape(item.description)+'</td><td>'+financeEscape(category||"Other")+'</td><td>'+label+'</td><td class="finance-amount '+amountClass+'">'+(item.direction==="income"?"+":"−")+financeMoney(item.amount)+'</td><td><button class="finance-delete" type="button" data-delete-activity="'+financeEscape(item.id)+'">Delete</button></td></tr>';
+  }).join("");
+}
+function renderCapitalRows() {
+  const target=document.querySelector("#owner-capital-rows");
+  if(!capitalEntries.length){target.innerHTML='<tr><td colspan="6" class="finance-empty">No owner deposits or withdrawals recorded yet.</td></tr>';return;}
+  target.innerHTML=capitalEntries.map(function(item){
+    const deposit=item.entry_type==="deposit";
+    return '<tr><td>'+financeEscape(financeDate(item.occurred_on))+'</td><td>'+financeEscape(financeOwnerName(item.owner_id))+'</td><td>'+(deposit?"Deposit":"Withdrawal")+'</td><td>'+financeEscape(item.note||"—")+'</td><td class="finance-amount '+(deposit?"deposit":"withdrawal")+'">'+(deposit?"+":"−")+financeMoney(item.amount)+'</td><td><button class="finance-delete" type="button" data-delete-capital="'+financeEscape(item.id)+'">Delete</button></td></tr>';
+  }).join("");
+}
+function renderOwnerCapitalSummary() {
+  const target=document.querySelector("#owner-capital-summary");
+  if(!financeOwners.length){target.innerHTML='<div class="finance-empty">No active owners found.</div>';return;}
+  target.innerHTML=financeOwners.map(function(owner){
+    const entries=capitalEntries.filter(function(item){return item.owner_id===owner.owner_id;});
+    const deposited=entries.filter(function(item){return item.entry_type==="deposit";}).reduce(function(sum,item){return sum+Number(item.amount);},0);
+    const withdrawn=entries.filter(function(item){return item.entry_type==="withdrawal";}).reduce(function(sum,item){return sum+Number(item.amount);},0);
+    return '<article class="owner-capital-card"><h4>'+financeEscape(owner.display_name)+'</h4><div class="owner-capital-values"><div><span>Deposited</span><strong>'+financeMoney(deposited)+'</strong></div><div><span>Withdrawn</span><strong>'+financeMoney(withdrawn)+'</strong></div><div><span>Net In</span><strong>'+financeMoney(deposited-withdrawn)+'</strong></div></div></article>';
+  }).join("");
+}
+function renderFinance() {
+  ["business","flipping"].forEach(function(type){
+    const records=activityRecords.filter(function(item){return item.activity_type===type;});
+    const income=records.filter(function(item){return item.direction==="income";}).reduce(function(sum,item){return sum+Number(item.amount);},0);
+    const expenses=records.filter(function(item){return item.direction==="expense";}).reduce(function(sum,item){return sum+Number(item.amount);},0);
+    const prefix=type==="business"?"business":"flipping";
+    document.querySelector("#"+prefix+"-income").textContent=financeMoney(income);
+    document.querySelector("#"+prefix+"-expenses").textContent=financeMoney(expenses);
+    document.querySelector("#"+prefix+"-net").textContent=financeMoney(income-expenses);
+  });
+  renderActivityRows("business","business-activity-rows");
+  renderActivityRows("flipping","flipping-activity-rows");
+  renderOwnerCapitalSummary();
+  renderCapitalRows();
+}
+async function loadFinancials() {
+  if(!currentUserId) return;
+  const results=await Promise.all([
+    supabase.from("owner_access").select("owner_id,display_name").eq("is_active",true),
+    supabase.from("activity_transactions").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false}),
+    supabase.from("owner_capital_entries").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false})
+  ]);
+  if(results.some(function(result){return result.error;})){
+    document.querySelector("#business-activity-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load financial records. Refresh and try again.</td></tr>';
+    document.querySelector("#flipping-activity-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load financial records.</td></tr>';
+    document.querySelector("#owner-capital-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load owner entries.</td></tr>';
+    return;
+  }
+  financeOwners=results[0].data||[];
+  activityRecords=results[1].data||[];
+  capitalEntries=results[2].data||[];
+  renderFinance();
+}
+document.querySelector("#add-activity")?.addEventListener("click",function(){
+  document.querySelector("#activity-form").reset();
+  document.querySelector("#activity-date").value=new Date().toLocaleDateString("en-CA");
+  financeSetMessage("activity-message","");
+  openFinanceModal("activity-modal");
+});
+document.querySelector("#add-capital-entry")?.addEventListener("click",function(){
+  document.querySelector("#capital-form").reset();
+  document.querySelector("#capital-date").value=new Date().toLocaleDateString("en-CA");
+  document.querySelector("#capital-owner-label").textContent="This entry will be recorded under "+currentOwnerName+" based on your signed-in account.";
+  financeSetMessage("capital-message","");
+  openFinanceModal("capital-modal");
+});
+["activity-close","activity-cancel"].forEach(function(id){document.querySelector("#"+id)?.addEventListener("click",function(){closeFinanceModal("activity-modal");});});
+["capital-close","capital-cancel"].forEach(function(id){document.querySelector("#"+id)?.addEventListener("click",function(){closeFinanceModal("capital-modal");});});
+document.querySelectorAll(".finance-modal").forEach(function(modal){
+  modal.addEventListener("click",function(event){if(event.target===modal) closeFinanceModal(modal.id);});
+});
+document.querySelector("#activity-form")?.addEventListener("submit",async function(event){
+  event.preventDefault();
+  const save=document.querySelector("#activity-save");
+  const amount=Number(document.querySelector("#activity-amount").value);
+  if(!Number.isFinite(amount)||amount<=0){financeSetMessage("activity-message","Enter an amount greater than zero.");return;}
+  const payload={
+    activity_type:document.querySelector("#activity-type").value,
+    direction:document.querySelector("#activity-direction").value,
+    amount:amount,
+    occurred_on:document.querySelector("#activity-date").value,
+    category:document.querySelector("#activity-category").value.trim()||"Other",
+    platform:document.querySelector("#activity-platform").value.trim()||null,
+    description:document.querySelector("#activity-description").value.trim(),
+    created_by:currentUserId
+  };
+  save.disabled=true;save.textContent="Saving…";
+  const result=await supabase.from("activity_transactions").insert(payload);
+  save.disabled=false;save.textContent="Save Activity";
+  if(result.error){financeSetMessage("activity-message","Unable to save this entry. Check the amount and try again.");return;}
+  closeFinanceModal("activity-modal");await loadFinancials();
+});
+document.querySelector("#capital-form")?.addEventListener("submit",async function(event){
+  event.preventDefault();
+  const save=document.querySelector("#capital-save");
+  const amount=Number(document.querySelector("#capital-amount").value);
+  if(!Number.isFinite(amount)||amount<=0){financeSetMessage("capital-message","Enter an amount greater than zero.");return;}
+  const payload={
+    owner_id:currentUserId,
+    entry_type:document.querySelector("#capital-type").value,
+    amount:amount,
+    occurred_on:document.querySelector("#capital-date").value,
+    note:document.querySelector("#capital-note").value.trim()||null,
+    created_by:currentUserId
+  };
+  save.disabled=true;save.textContent="Saving…";
+  const result=await supabase.from("owner_capital_entries").insert(payload);
+  save.disabled=false;save.textContent="Save Owner Entry";
+  if(result.error){financeSetMessage("capital-message","Unable to save this owner entry. Check the details and try again.");return;}
+  closeFinanceModal("capital-modal");await loadFinancials();
+});
+document.querySelector("#finance-section")?.addEventListener("click",async function(event){
+  const activityDelete=event.target.closest("[data-delete-activity]");
+  const capitalDelete=event.target.closest("[data-delete-capital]");
+  if(activityDelete){
+    const item=activityRecords.find(function(record){return record.id===activityDelete.dataset.deleteActivity;});
+    if(item&&window.confirm('Delete the activity entry "'+item.description+'"?')){
+      const result=await supabase.from("activity_transactions").delete().eq("id",item.id);
+      if(result.error)window.alert("Unable to delete this entry.");else await loadFinancials();
+    }
+  }
+  if(capitalDelete){
+    const item=capitalEntries.find(function(record){return record.id===capitalDelete.dataset.deleteCapital;});
+    if(item&&window.confirm("Delete this owner deposit / withdrawal entry?")){
+      const result=await supabase.from("owner_capital_entries").delete().eq("id",item.id);
+      if(result.error)window.alert("Unable to delete this owner entry.");else await loadFinancials();
+    }
+  }
 });
 
 async function initializePortal() {
