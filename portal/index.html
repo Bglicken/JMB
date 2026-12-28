@@ -162,14 +162,49 @@
     @media(max-width:760px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:650px){.portal-header-left{align-items:flex-start;flex-direction:column;gap:7px}.portal-header-title{font-size:15px}.portal-header-actions{align-items:flex-end}.portal-top{gap:8px}.portal-header-actions .portal-back{display:none}.overview-section{padding:20px 16px}.dashboard-tab>summary{padding:16px}}
 
+
+    .portal-top{margin-bottom:28px}
+    .portal-menu{position:relative;margin-left:auto}
+    .portal-menu>summary{width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;list-style:none;border:1px solid #dce5eb;background:#fff}
+    .portal-menu>summary::-webkit-details-marker{display:none}
+    .portal-menu>summary span{display:block;width:18px;height:2px;background:#20364a;border-radius:2px}
+    .portal-menu-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:190px;padding:7px;background:#fff;border:1px solid #e1e8ed;box-shadow:0 12px 30px #10243a18}
+    .portal-menu-panel a,.portal-menu-panel button{display:block;width:100%;padding:12px;text-align:left;color:#30475b;background:none;border:0;text-decoration:none;font:600 12px "DM Sans",sans-serif;cursor:pointer}
+    .portal-menu-panel a:hover,.portal-menu-panel button:hover{background:#f1f5f8;color:#3979a8}
+    .portal-dashboard-head{align-items:center;padding-bottom:24px;margin-bottom:26px;border-bottom:1px solid #e8eef2}
+    .portal-dashboard-head h1{margin:0 0 8px;font:700 clamp(28px,4vw,36px)/1.12 Manrope;letter-spacing:-.05em;color:#182838}
+    .portal-dashboard-head .portal-kicker{margin-bottom:8px}
+    .overview-card[data-nav-section]{cursor:pointer;transition:border-color .15s,transform .15s}
+    .overview-card[data-nav-section]:hover{border-color:#3979a8;transform:translateY(-2px)}
+    .today-todo{margin-top:24px;padding-top:22px;border-top:1px solid #e4ebf0}
+    .today-todo-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .today-todo-heading h3{font:700 19px Manrope;margin:0 0 5px}
+    .today-todo-heading .portal-copy{font-size:12px;margin:0}
+    .today-view-all{border:0;background:none;color:#3979a8;font:700 11px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap;padding:8px 0}
+    .today-undated-heading{font:700 13px Manrope;color:#526577;margin:20px 0 6px}
+    .today-task-list{display:flex;flex-direction:column}
+    .today-task-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid #edf1f4;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer;color:#20364a}
+    .today-task-link:hover .today-task-name{color:#3979a8}
+    .today-task-name{font:700 12px Manrope}
+    .today-task-meta{font-size:10px;color:#8493a0;white-space:nowrap}
+    .today-task-empty{padding:13px 4px;color:#8997a2;font-size:11px}
+    @media(max-width:650px){.portal-dashboard-head{align-items:flex-start}.portal-dashboard-head .portal-button{padding:11px 13px}.today-todo-heading{flex-wrap:wrap}}
+
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
 <body>
   <main class="portal-wrap">
     <header class="portal-top">
-      <div class="portal-header-left"><a class="portal-brand" href="../" aria-label="JM Business Solutions home"><span class="brand-mark">JM</span><span class="brand-name">JM <strong>Business Solutions</strong></span></a><span class="portal-header-title">Owner Dashboard</span></div>
-      <div class="portal-header-actions"><a class="portal-back" id="portal-back-link" href="../">Return To Website ↗</a><button class="portal-button portal-hidden" id="sign-out" type="button">Sign Out</button></div>
+      <a class="portal-brand" href="../" aria-label="JM Business Solutions home"><span class="brand-mark">JM</span><span class="brand-name">JM <strong>Business Solutions</strong></span></a>
+      <details class="portal-menu" id="portal-menu">
+        <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
+        <nav class="portal-menu-panel" aria-label="Main navigation">
+          <a href="../">Main Website</a>
+          <a href="#dashboard-panel" id="menu-dashboard">Owner Dashboard</a>
+          <button type="button" id="menu-account-settings">Account Settings</button>
+        </nav>
+      </details>
     </header>
 
     <section class="portal-card" id="login-panel">
@@ -199,7 +234,8 @@
 
     <section class="portal-card portal-hidden" id="dashboard-panel">
       <div class="portal-dashboard-head">
-        <div><p class="portal-owner" id="owner-greeting">Signed in as Account Name</p></div>
+        <div><p class="portal-kicker">JM Business Solutions</p><h1>Owner Dashboard</h1><p class="portal-owner" id="owner-greeting">Signed in as Account Name</p></div>
+        <button class="portal-button" id="sign-out" type="button">Sign Out</button>
       </div>
       <section class="overview-section" id="overview-section">
         <div class="overview-heading"><p class="portal-kicker">At A Glance</p><h2>Business Overview</h2><p class="portal-copy">A quick look at the numbers and work that need your attention.</p></div>
@@ -209,6 +245,12 @@
           <article class="overview-card"><span>Owner Capital Net In</span><strong id="overview-owner-capital">$0.00</strong><small>Deposits minus withdrawals</small></article>
           <article class="overview-card"><span>Open Tasks</span><strong id="overview-open-tasks">0</strong><small id="overview-due-tasks">0 due today</small></article>
         </div>
+        <section class="today-todo" id="today-todo-section">
+          <div class="today-todo-heading"><div><p class="portal-kicker">Your Next Steps</p><h3>Today’s To-Do</h3><p class="portal-copy">Tasks assigned to you or left unassigned.</p></div><button type="button" class="today-view-all" id="today-view-all">View All Tasks →</button></div>
+          <div id="today-due-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
+          <h4 class="today-undated-heading">No Due Date</h4>
+          <div id="today-undated-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
+        </section>
       </section>
       <details class="dashboard-tab" id="financials-tab"><summary><span>Financials</span><small>Operating business, flipping, and owner contributions</small></summary>
       <section class="finance-section" id="finance-section">
@@ -310,7 +352,6 @@
         </form>
       </section>
 
-      <div class="dashboard-bottom"><button class="portal-button" id="open-account-settings" type="button">Account Settings</button></div>
       <p class="portal-note">This workspace is accessible only to the two approved owner accounts. Do not share your sign-in credentials.</p>
     </section>
     <section class="portal-card portal-hidden" id="account-settings-panel">
