@@ -26,6 +26,8 @@ function showLogin(message = "") {
   loginPanel.classList.remove("portal-hidden");
   dashboardPanel.classList.add("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
+  document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
+  document.querySelector("#portal-menu")?.classList.add("portal-hidden");
   if (message) showMessage(loginMessage, message, "error");
 }
 
@@ -40,7 +42,9 @@ function showDashboard(displayName, email) {
   loginPanel.classList.add("portal-hidden");
   dashboardPanel.classList.remove("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
-  document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName} · ${email}`;
+  document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
+  document.querySelector("#portal-menu")?.classList.remove("portal-hidden");
+  document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName}`;
   document.querySelector("#account-email").value = "";
   document.querySelector("#account-password").value = "";
   showMessage(accountMessage, "");
@@ -116,6 +120,22 @@ document.querySelector("#sign-out").addEventListener("click", async () => {
   showLogin("You have been signed out.");
 });
 
+function openAccountSettings() {
+  dashboardPanel.classList.add("portal-hidden");
+  document.querySelector("#account-settings-panel")?.classList.remove("portal-hidden");
+  document.querySelector("#portal-menu")?.removeAttribute("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function openDashboardHome() {
+  document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
+  dashboardPanel.classList.remove("portal-hidden");
+  document.querySelector("#portal-menu")?.removeAttribute("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelector("#menu-account-settings")?.addEventListener("click",openAccountSettings);
+document.querySelector("#menu-dashboard")?.addEventListener("click",function(event){event.preventDefault();openDashboardHome();});
+document.querySelector("#back-to-dashboard")?.addEventListener("click",openDashboardHome);
+
 accountForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   accountSave.disabled = true;
@@ -148,7 +168,6 @@ accountForm.addEventListener("submit", async (event) => {
       );
       document.querySelector("#account-email").value = "";
       document.querySelector("#account-password").value = "";
-      await verifyOwnerAccess();
     }
   }
 
@@ -206,6 +225,33 @@ function formatTaskTime(value) {
 function taskAssigneeName(id) {
   return taskAssignees.find(function(person){return person.owner_id===id;})?.display_name || "Unassigned";
 }
+function renderTodayTodo() {
+  const dueTarget=document.querySelector("#today-due-tasks");
+  const undatedTarget=document.querySelector("#today-undated-tasks");
+  if(!dueTarget||!undatedTarget)return;
+  const today=new Date();
+  const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+  const dateKey=function(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");};
+  const todayKey=dateKey(today),tomorrowKey=dateKey(tomorrow);
+  const relevant=sharedTasks.filter(function(task){
+    return task.status!=="completed"&&(!task.assignee_id||task.assignee_id===currentUserId);
+  });
+  const due=relevant.filter(function(task){return task.due_date&&task.due_date>=todayKey&&task.due_date<=tomorrowKey;})
+    .sort(function(a,b){return a.due_date.localeCompare(b.due_date)||(a.starts_at||"").localeCompare(b.starts_at||"");});
+  const undated=relevant.filter(function(task){return !task.due_date;})
+    .sort(function(a,b){return (a.starts_at||"9999").localeCompare(b.starts_at||"9999");});
+  const render=function(items,target,emptyText){
+    if(!items.length){target.innerHTML='<p class="today-task-empty">'+emptyText+'</p>';return;}
+    target.innerHTML=items.map(function(task){
+      const dueLabel=task.due_date?"Due "+formatTaskDate(task.due_date):"No due date";
+      const assignee=task.assignee_id?taskAssigneeName(task.assignee_id):"Unassigned";
+      return '<button type="button" class="today-task-link" data-open-task="'+escapeTaskText(task.id)+'"><span class="today-task-name">'+escapeTaskText(task.title)+'</span><span class="today-task-meta">'+escapeTaskText(dueLabel)+' · '+escapeTaskText(assignee)+'</span></button>';
+    }).join("");
+  };
+  render(due,dueTarget,"No tasks due today or tomorrow.");
+  render(undated,undatedTarget,"No open tasks without a due date.");
+}
+
 function populateTaskAssignees() {
   const options = taskAssignees.map(function(person) {
     return '<option value="' + escapeTaskText(person.owner_id) + '">' + escapeTaskText(person.display_name) + '</option>';
@@ -215,10 +261,15 @@ function populateTaskAssignees() {
 }
 function renderTaskStats() {
   const today = financeToday();
-  document.querySelector("#task-open-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed";}).length;
-  document.querySelector("#task-due-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.due_date===today;}).length;
+  const openCount=sharedTasks.filter(function(t){return t.status!=="completed";}).length;
+  const dueCount=sharedTasks.filter(function(t){return t.status!=="completed" && t.due_date===today;}).length;
+  document.querySelector("#task-open-count").textContent = openCount;
+  document.querySelector("#task-due-count").textContent = dueCount;
   document.querySelector("#task-scheduled-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.starts_at;}).length;
   document.querySelector("#task-done-count").textContent = sharedTasks.filter(function(t){return t.status==="completed";}).length;
+  document.querySelector("#overview-open-tasks").textContent=openCount;
+  document.querySelector("#overview-due-tasks").textContent=dueCount+" due today";
+  renderTodayTodo();
 }
 function renderTasks() {
   renderTaskStats();
@@ -311,6 +362,44 @@ document.querySelectorAll("[data-task-filter]").forEach(function(button) {
   });
 });
 document.querySelector("#task-assignee-filter")?.addEventListener("change",renderTasks);
+function navigateToTasks(taskId) {
+  const accountPanel=document.querySelector("#account-settings-panel");
+  accountPanel?.classList.add("portal-hidden");
+  dashboardPanel.classList.remove("portal-hidden");
+  const tab=document.querySelector("#tasks-tab");
+  if(tab) {
+    tab.open=true;
+    localStorage.setItem("jmb-dashboard-tab-"+tab.id,"open");
+  }
+  if(taskId) {
+    activeTaskFilter="all";
+    document.querySelectorAll("[data-task-filter]").forEach(function(button){button.classList.toggle("is-active",button.dataset.taskFilter==="all");});
+    const assigneeFilter=document.querySelector("#task-assignee-filter");
+    if(assigneeFilter)assigneeFilter.value="all";
+    renderTasks();
+    requestAnimationFrame(function(){
+      const row=taskList.querySelector('[data-task-id="'+CSS.escape(taskId)+'"]');
+      if(row)row.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  } else {
+    document.querySelector("#tasks-section")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+document.querySelector("#today-todo-section")?.addEventListener("click",function(event){
+  const taskLink=event.target.closest("[data-open-task]");
+  if(taskLink)navigateToTasks(taskLink.dataset.openTask);
+});
+document.querySelector("#today-view-all")?.addEventListener("click",function(){navigateToTasks(null);});
+document.querySelectorAll("[data-nav-section]").forEach(function(card){
+  const navigate=function(){
+    const section=card.dataset.navSection;
+    const tab=document.querySelector(section==="financials"?"#financials-tab":"#tasks-tab");
+    if(tab){tab.open=true;localStorage.setItem("jmb-dashboard-tab-"+tab.id,"open");}
+    document.querySelector(section==="financials"?"#finance-section":"#tasks-section")?.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  card.addEventListener("click",navigate);
+  card.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();navigate();}});
+});
 taskList?.addEventListener("click",async function(event) {
   const edit=event.target.closest("[data-task-edit]");
   const remove=event.target.closest("[data-task-delete]");
@@ -435,6 +524,12 @@ function renderFinance() {
   renderActivityRows("flipping","flipping-activity-rows");
   renderOwnerCapitalSummary();
   renderCapitalRows();
+  const businessNet=activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
+  const flippingNet=activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
+  const ownerNet=capitalEntries.reduce(function(a,x){return a+(x.entry_type==="deposit"?1:-1)*Number(x.amount);},0);
+  document.querySelector("#overview-business-net").textContent=financeMoney(businessNet);
+  document.querySelector("#overview-flipping-net").textContent=financeMoney(flippingNet);
+  document.querySelector("#overview-owner-capital").textContent=financeMoney(ownerNet);
 }
 async function loadFinancials() {
   if(!currentUserId) return;
@@ -529,6 +624,16 @@ document.querySelector("#finance-section")?.addEventListener("click",async funct
       if(result.error)window.alert("Unable to delete this owner entry.");else await loadFinancials();
     }
   }
+});
+
+// Persist each accordion panel's open/closed state across refreshes.
+const dashboardTabs=[...document.querySelectorAll(".dashboard-tab")];
+dashboardTabs.forEach(function(tab){
+  const saved=localStorage.getItem("jmb-dashboard-tab-"+tab.id);
+  if(saved!==null) tab.open=saved==="open";
+  tab.addEventListener("toggle",function(){
+    localStorage.setItem("jmb-dashboard-tab-"+tab.id,tab.open?"open":"closed");
+  });
 });
 
 async function initializePortal() {
