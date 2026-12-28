@@ -26,6 +26,9 @@ function showLogin(message = "") {
   loginPanel.classList.remove("portal-hidden");
   dashboardPanel.classList.add("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
+  document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
+  document.querySelector("#sign-out")?.classList.add("portal-hidden");
+  document.querySelector("#portal-back-link")?.classList.remove("portal-hidden");
   if (message) showMessage(loginMessage, message, "error");
 }
 
@@ -40,7 +43,10 @@ function showDashboard(displayName, email) {
   loginPanel.classList.add("portal-hidden");
   dashboardPanel.classList.remove("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
-  document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName} · ${email}`;
+  document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
+  document.querySelector("#sign-out")?.classList.remove("portal-hidden");
+  document.querySelector("#portal-back-link")?.classList.add("portal-hidden");
+  document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName}`;
   document.querySelector("#account-email").value = "";
   document.querySelector("#account-password").value = "";
   showMessage(accountMessage, "");
@@ -114,6 +120,17 @@ document.querySelector("#forgot-password").addEventListener("click", async () =>
 document.querySelector("#sign-out").addEventListener("click", async () => {
   await supabase.auth.signOut();
   showLogin("You have been signed out.");
+});
+
+document.querySelector("#open-account-settings")?.addEventListener("click", () => {
+  dashboardPanel.classList.add("portal-hidden");
+  document.querySelector("#account-settings-panel")?.classList.remove("portal-hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+document.querySelector("#back-to-dashboard")?.addEventListener("click", () => {
+  document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
+  dashboardPanel.classList.remove("portal-hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
 });
 
 accountForm.addEventListener("submit", async (event) => {
@@ -215,10 +232,14 @@ function populateTaskAssignees() {
 }
 function renderTaskStats() {
   const today = financeToday();
-  document.querySelector("#task-open-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed";}).length;
-  document.querySelector("#task-due-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.due_date===today;}).length;
+  const openCount=sharedTasks.filter(function(t){return t.status!=="completed";}).length;
+  const dueCount=sharedTasks.filter(function(t){return t.status!=="completed" && t.due_date===today;}).length;
+  document.querySelector("#task-open-count").textContent = openCount;
+  document.querySelector("#task-due-count").textContent = dueCount;
   document.querySelector("#task-scheduled-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.starts_at;}).length;
   document.querySelector("#task-done-count").textContent = sharedTasks.filter(function(t){return t.status==="completed";}).length;
+  document.querySelector("#overview-open-tasks").textContent=openCount;
+  document.querySelector("#overview-due-tasks").textContent=dueCount+" due today";
 }
 function renderTasks() {
   renderTaskStats();
@@ -435,6 +456,12 @@ function renderFinance() {
   renderActivityRows("flipping","flipping-activity-rows");
   renderOwnerCapitalSummary();
   renderCapitalRows();
+  const businessNet=activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
+  const flippingNet=activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
+  const ownerNet=capitalEntries.reduce(function(a,x){return a+(x.entry_type==="deposit"?1:-1)*Number(x.amount);},0);
+  document.querySelector("#overview-business-net").textContent=financeMoney(businessNet);
+  document.querySelector("#overview-flipping-net").textContent=financeMoney(flippingNet);
+  document.querySelector("#overview-owner-capital").textContent=financeMoney(ownerNet);
 }
 async function loadFinancials() {
   if(!currentUserId) return;
@@ -529,6 +556,16 @@ document.querySelector("#finance-section")?.addEventListener("click",async funct
       if(result.error)window.alert("Unable to delete this owner entry.");else await loadFinancials();
     }
   }
+});
+
+// Persist each accordion panel's open/closed state across refreshes.
+const dashboardTabs=[...document.querySelectorAll(".dashboard-tab")];
+dashboardTabs.forEach(function(tab){
+  const saved=localStorage.getItem("jmb-dashboard-tab-"+tab.id);
+  if(saved!==null) tab.open=saved==="open";
+  tab.addEventListener("toggle",function(){
+    localStorage.setItem("jmb-dashboard-tab-"+tab.id,tab.open?"open":"closed");
+  });
 });
 
 async function initializePortal() {
