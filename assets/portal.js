@@ -212,7 +212,7 @@ function populateTaskAssignees() {
   document.querySelector("#task-assignee-filter").innerHTML = '<option value="all">Everyone</option><option value="unassigned">Unassigned</option>' + options;
 }
 function renderTaskStats() {
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = financeToday();
   document.querySelector("#task-open-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed";}).length;
   document.querySelector("#task-due-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.due_date===today;}).length;
   document.querySelector("#task-scheduled-count").textContent = sharedTasks.filter(function(t){return t.status!=="completed" && t.starts_at;}).length;
@@ -366,7 +366,7 @@ function financeEscape(value) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
   });
 }
-function financeMoney(value) {
+function financeToday() {\n  const now=new Date();\n  return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");\n}\nfunction financeMoney(value) {
   return new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(value)||0);
 }
 function financeDate(value) {
