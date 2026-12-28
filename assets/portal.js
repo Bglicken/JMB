@@ -27,8 +27,7 @@ function showLogin(message = "") {
   dashboardPanel.classList.add("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
   document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
-  document.querySelector("#sign-out")?.classList.add("portal-hidden");
-  document.querySelector("#portal-back-link")?.classList.remove("portal-hidden");
+  document.querySelector("#portal-menu")?.classList.remove("is-hidden");
   if (message) showMessage(loginMessage, message, "error");
 }
 
@@ -44,8 +43,7 @@ function showDashboard(displayName, email) {
   dashboardPanel.classList.remove("portal-hidden");
   recoveryPanel.classList.add("portal-hidden");
   document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
-  document.querySelector("#sign-out")?.classList.remove("portal-hidden");
-  document.querySelector("#portal-back-link")?.classList.add("portal-hidden");
+  document.querySelector("#portal-menu")?.classList.remove("is-hidden");
   document.querySelector("#owner-greeting").textContent = `Signed in as ${displayName}`;
   document.querySelector("#account-email").value = "";
   document.querySelector("#account-password").value = "";
@@ -122,16 +120,21 @@ document.querySelector("#sign-out").addEventListener("click", async () => {
   showLogin("You have been signed out.");
 });
 
-document.querySelector("#open-account-settings")?.addEventListener("click", () => {
+function openAccountSettings() {
   dashboardPanel.classList.add("portal-hidden");
   document.querySelector("#account-settings-panel")?.classList.remove("portal-hidden");
+  document.querySelector("#portal-menu")?.removeAttribute("open");
   window.scrollTo({top:0,behavior:"smooth"});
-});
-document.querySelector("#back-to-dashboard")?.addEventListener("click", () => {
+}
+function openDashboardHome() {
   document.querySelector("#account-settings-panel")?.classList.add("portal-hidden");
   dashboardPanel.classList.remove("portal-hidden");
+  document.querySelector("#portal-menu")?.removeAttribute("open");
   window.scrollTo({top:0,behavior:"smooth"});
-});
+}
+document.querySelector("#menu-account-settings")?.addEventListener("click",openAccountSettings);
+document.querySelector("#menu-dashboard")?.addEventListener("click",function(event){event.preventDefault();openDashboardHome();});
+document.querySelector("#back-to-dashboard")?.addEventListener("click",openDashboardHome);
 
 accountForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -222,6 +225,33 @@ function formatTaskTime(value) {
 function taskAssigneeName(id) {
   return taskAssignees.find(function(person){return person.owner_id===id;})?.display_name || "Unassigned";
 }
+function renderTodayTodo() {
+  const dueTarget=document.querySelector("#today-due-tasks");
+  const undatedTarget=document.querySelector("#today-undated-tasks");
+  if(!dueTarget||!undatedTarget)return;
+  const today=new Date();
+  const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+  const dateKey=function(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");};
+  const todayKey=dateKey(today),tomorrowKey=dateKey(tomorrow);
+  const relevant=sharedTasks.filter(function(task){
+    return task.status!=="completed"&&(!task.assignee_id||task.assignee_id===currentUserId);
+  });
+  const due=relevant.filter(function(task){return task.due_date&&task.due_date>=todayKey&&task.due_date<=tomorrowKey;})
+    .sort(function(a,b){return a.due_date.localeCompare(b.due_date)||(a.starts_at||"").localeCompare(b.starts_at||"");});
+  const undated=relevant.filter(function(task){return !task.due_date;})
+    .sort(function(a,b){return (a.starts_at||"9999").localeCompare(b.starts_at||"9999");});
+  const render=function(items,target,emptyText){
+    if(!items.length){target.innerHTML='<p class="today-task-empty">'+emptyText+'</p>';return;}
+    target.innerHTML=items.map(function(task){
+      const dueLabel=task.due_date?"Due "+formatTaskDate(task.due_date):"No due date";
+      const assignee=task.assignee_id?taskAssigneeName(task.assignee_id):"Unassigned";
+      return '<button type="button" class="today-task-link" data-open-task="'+escapeTaskText(task.id)+'"><span class="today-task-name">'+escapeTaskText(task.title)+'</span><span class="today-task-meta">'+escapeTaskText(dueLabel)+' · '+escapeTaskText(assignee)+'</span></button>';
+    }).join("");
+  };
+  render(due,dueTarget,"No tasks due today or tomorrow.");
+  render(undated,undatedTarget,"No open tasks without a due date.");
+}
+
 function populateTaskAssignees() {
   const options = taskAssignees.map(function(person) {
     return '<option value="' + escapeTaskText(person.owner_id) + '">' + escapeTaskText(person.display_name) + '</option>';
@@ -239,6 +269,7 @@ function renderTaskStats() {
   document.querySelector("#task-done-count").textContent = sharedTasks.filter(function(t){return t.status==="completed";}).length;
   document.querySelector("#overview-open-tasks").textContent=openCount;
   document.querySelector("#overview-due-tasks").textContent=dueCount+" due today";
+  renderTodayTodo();
 }
 function renderTasks() {
   renderTaskStats();
@@ -331,6 +362,43 @@ document.querySelectorAll("[data-task-filter]").forEach(function(button) {
   });
 });
 document.querySelector("#task-assignee-filter")?.addEventListener("change",renderTasks);
+function navigateToTasks(taskId) {
+  const accountPanel=document.querySelector("#account-settings-panel");
+  accountPanel?.classList.add("portal-hidden");
+  dashboardPanel.classList.remove("portal-hidden");
+  const tab=document.querySelector("#tasks-tab");
+  if(tab) {
+    tab.open=true;
+    localStorage.setItem("jmb-dashboard-tab-"+tab.id,"open");
+  }
+  if(taskId) {
+    activeTaskFilter="all";
+    document.querySelectorAll("[data-task-filter]").forEach(function(button){button.classList.toggle("is-active",button.dataset.taskFilter==="all");});
+    const assigneeFilter=document.querySelector("#task-assignee-filter");
+    if(assigneeFilter)assigneeFilter.value="all";
+    renderTasks();
+    requestAnimationFrame(function(){
+      const row=taskList.querySelector('[data-task-id="'+CSS.escape(taskId)+'"]');
+      if(row)row.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  } else {
+    document.querySelector("#tasks-section")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+document.querySelector("#today-todo-section")?.addEventListener("click",function(event){
+  const taskLink=event.target.closest("[data-open-task]");
+  if(taskLink)navigateToTasks(taskLink.dataset.openTask);
+});
+document.querySelector("#today-view-all")?.addEventListener("click",function(){navigateToTasks(null);});
+document.querySelectorAll("[data-nav-section]").forEach(function(card){
+  card.addEventListener("click",function(){
+    const section=card.dataset.navSection;
+    const target=section==="financials"?"#financials-tab":"#tasks-tab";
+    const tab=document.querySelector(target);
+    if(tab){tab.open=true;localStorage.setItem("jmb-dashboard-tab-"+tab.id,"open");}
+    document.querySelector(section==="financials"?"#finance-section":"#tasks-section")?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
 taskList?.addEventListener("click",async function(event) {
   const edit=event.target.closest("[data-task-edit]");
   const remove=event.target.closest("[data-task-delete]");
