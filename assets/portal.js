@@ -30,6 +30,7 @@ function showLogin(message = "") {
 }
 
 let currentUserId = null;
+let currentOwnerName = "";
 let taskAssignees = [];
 let sharedTasks = [];
 let activeTaskFilter = 'all';
@@ -68,6 +69,7 @@ async function verifyOwnerAccess() {
   }
 
   currentUserId = user.id;
+  currentOwnerName = owner.display_name;
   showDashboard(owner.display_name, user.email || "");
   return true;
 }
@@ -450,9 +452,6 @@ async function loadFinancials() {
   financeOwners=results[0].data||[];
   activityRecords=results[1].data||[];
   capitalEntries=results[2].data||[];
-  document.querySelector("#capital-owner").innerHTML=financeOwners.map(function(owner){
-    return '<option value="'+financeEscape(owner.owner_id)+'">'+financeEscape(owner.display_name)+'</option>';
-  }).join("");
   renderFinance();
 }
 document.querySelector("#add-activity")?.addEventListener("click",function(){
@@ -464,6 +463,7 @@ document.querySelector("#add-activity")?.addEventListener("click",function(){
 document.querySelector("#add-capital-entry")?.addEventListener("click",function(){
   document.querySelector("#capital-form").reset();
   document.querySelector("#capital-date").value=new Date().toLocaleDateString("en-CA");
+  document.querySelector("#capital-owner-label").textContent="This entry will be recorded under "+currentOwnerName+" based on your signed-in account.";
   financeSetMessage("capital-message","");
   openFinanceModal("capital-modal");
 });
@@ -499,7 +499,7 @@ document.querySelector("#capital-form")?.addEventListener("submit",async functio
   const amount=Number(document.querySelector("#capital-amount").value);
   if(!Number.isFinite(amount)||amount<=0){financeSetMessage("capital-message","Enter an amount greater than zero.");return;}
   const payload={
-    owner_id:document.querySelector("#capital-owner").value,
+    owner_id:currentUserId,
     entry_type:document.querySelector("#capital-type").value,
     amount:amount,
     occurred_on:document.querySelector("#capital-date").value,
