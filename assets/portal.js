@@ -165,7 +165,6 @@ accountForm.addEventListener("submit", async (event) => {
       );
       document.querySelector("#account-email").value = "";
       document.querySelector("#account-password").value = "";
-      await verifyOwnerAccess();
     }
   }
 
