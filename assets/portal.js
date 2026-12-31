@@ -656,7 +656,7 @@ function renderInvestments() {
     const isOption=item.asset_type==="option";
     const details=isOption
       ? (item.option_position.toUpperCase()+" "+item.option_type.toUpperCase()+" · $"+financeEscape(Number(item.strike_price).toLocaleString(undefined,{maximumFractionDigits:4}))+" · Exp "+financeEscape(financeDate(item.expiration_date)))
-      : (item.company_name?financeEscape(item.company_name):"Common stock");
+      : "Common stock";
     const qty=Number(item.quantity).toLocaleString(undefined,{maximumFractionDigits:6})+(isOption?" contracts":" shares");
     const pnlClass=a.profit>0?"investment-positive":a.profit<0?"investment-negative":"";
     const actions='<div class="investment-actions"><button type="button" data-edit-investment="'+financeEscape(item.id)+'">Edit</button><button type="button" data-delete-investment="'+financeEscape(item.id)+'">Delete</button></div>';
@@ -681,7 +681,6 @@ function openInvestmentModal(item) {
   document.querySelector("#investment-save").textContent=item?"Save Changes":"Save Holding";
   document.querySelector("#investment-asset-type").value=item?item.asset_type:"stock";
   document.querySelector("#investment-symbol").value=item?item.symbol:"";
-  document.querySelector("#investment-company").value=item?(item.company_name||""):"";
   document.querySelector("#investment-quantity").value=item?item.quantity:"";
   document.querySelector("#investment-average-cost").value=item?item.average_cost:"";
   document.querySelector("#investment-current-price").value=item?item.current_price:"";
@@ -708,7 +707,6 @@ document.querySelector("#investment-form")?.addEventListener("submit",async func
     owner_id:currentUserId,
     asset_type:assetType,
     symbol:symbol,
-    company_name:document.querySelector("#investment-company").value.trim()||null,
     quantity:quantity,
     average_cost:averageCost,
     current_price:currentPrice,
