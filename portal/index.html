@@ -312,8 +312,8 @@
           <div class="finance-subheading"><h3>Owner Holdings</h3></div>
           <div class="investment-owner-summary" id="investment-owner-summary"><div class="finance-empty">Loading owner holdings…</div></div>
           <div class="finance-subheading"><h3>All Holdings</h3></div>
-          <div class="finance-table-wrap"><table class="finance-table investment-table"><thead><tr><th>Owner</th><th>Holding</th><th>Type</th><th>Quantity</th><th>Cost / Unit</th><th>Current / Unit</th><th>Cost Basis</th><th>Market Value</th><th>Unrealized P/L</th><th></th></tr></thead><tbody id="investment-holding-rows"><tr><td colspan="10" class="finance-empty">Loading holdings…</td></tr></tbody></table></div>
-          <p class="finance-note">Stock values use shares × share price. Options use contracts × 100 × premium per share. Values are estimates based on manually entered prices; this section does not execute trades or connect to a brokerage.</p>
+          <div class="finance-table-wrap"><table class="finance-table investment-table"><thead><tr><th>Owner</th><th>Holding</th><th>Type</th><th>Quantity</th><th>Cost / Share Or Contract</th><th>Current / Share Or Contract</th><th>Cost Basis</th><th>Market Value</th><th>Unrealized P/L</th><th></th></tr></thead><tbody id="investment-holding-rows"><tr><td colspan="10" class="finance-empty">Loading holdings…</td></tr></tbody></table></div>
+          <p class="finance-note">Stock values use shares × share price. Options use contracts × premium per contract. Values are estimates based on manually entered prices; this section does not execute trades or connect to a brokerage.</p>
         </div>
       </section></details>
       <section class="finance-modal portal-hidden" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
@@ -357,7 +357,8 @@
             <div class="finance-field"><label for="investment-quantity" id="investment-quantity-label">Number Of Shares</label><input id="investment-quantity" type="number" min="0.000001" step="0.000001" required placeholder="0"></div>
             <div class="finance-field"><label for="investment-average-cost" id="investment-average-cost-label">Average Cost Per Share ($)</label><input id="investment-average-cost" type="number" min="0" step="0.000001" required placeholder="0.00"></div>
             <div class="finance-field"><label for="investment-current-price" id="investment-current-price-label">Current Share Price ($)</label><input id="investment-current-price" type="number" min="0" step="0.000001" required placeholder="0.00"></div>
-            <div class="finance-field investment-option-only portal-hidden"><label for="investment-option-type">Option Type</label><select id="investment-option-type"><option value="call">Call</option><option value="put">Put</option></select></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-option-type">Call / Put</label><select id="investment-option-type"><option value="call">Call</option><option value="put">Put</option></select></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-option-position">Position</label><select id="investment-option-position"><option value="buy">Buy</option><option value="sold">Sold</option></select></div>
             <div class="finance-field investment-option-only portal-hidden"><label for="investment-strike">Strike Price ($)</label><input id="investment-strike" type="number" min="0" step="0.01" placeholder="0.00"></div>
             <div class="finance-field investment-option-only portal-hidden"><label for="investment-expiration">Expiration Date</label><input id="investment-expiration" type="date"></div>
           </div>
