@@ -546,6 +546,7 @@ async function loadFinancials() {
     document.querySelector("#business-activity-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load financial records. Refresh and try again.</td></tr>';
     document.querySelector("#flipping-activity-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load financial records.</td></tr>';
     document.querySelector("#owner-capital-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load owner entries.</td></tr>';
+    document.querySelector("#investment-holding-rows").innerHTML='<tr><td colspan="10" class="finance-empty">Unable to load investment holdings. Refresh and try again.</td></tr>';
     return;
   }
   financeOwners=results[0].data||[];
