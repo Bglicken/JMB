@@ -634,7 +634,7 @@ document.querySelector("#finance-section")?.addEventListener("click",async funct
 
 
 function investmentAmounts(item) {
-  const multiplier=item.asset_type==="option"?100:1;
+  const multiplier=1;
   const cost=Number(item.quantity)*Number(item.average_cost)*multiplier;
   const value=Number(item.quantity)*Number(item.current_price)*multiplier;
   return {cost:cost,value:value,profit:value-cost};
@@ -660,7 +660,7 @@ function renderInvestments() {
     const a=investmentAmounts(item);
     const isOption=item.asset_type==="option";
     const details=isOption
-      ? (item.option_type.toUpperCase()+" · $"+financeEscape(Number(item.strike_price).toLocaleString(undefined,{maximumFractionDigits:4}))+" · Exp "+financeEscape(financeDate(item.expiration_date)))
+      ? (item.option_position.toUpperCase()+" "+item.option_type.toUpperCase()+" · $"+financeEscape(Number(item.strike_price).toLocaleString(undefined,{maximumFractionDigits:4}))+" · Exp "+financeEscape(financeDate(item.expiration_date)))
       : (item.company_name?financeEscape(item.company_name):"Common stock");
     const qty=Number(item.quantity).toLocaleString(undefined,{maximumFractionDigits:6})+(isOption?" contracts":" shares");
     const pnlClass=a.profit>0?"investment-positive":a.profit<0?"investment-negative":"";
@@ -674,8 +674,8 @@ function updateInvestmentFormFields() {
   const isOption=document.querySelector("#investment-asset-type").value==="option";
   document.querySelectorAll(".investment-option-only").forEach(function(field){field.classList.toggle("portal-hidden",!isOption);});
   document.querySelector("#investment-quantity-label").textContent=isOption?"Number Of Contracts":"Number Of Shares";
-  document.querySelector("#investment-average-cost-label").textContent=isOption?"Average Premium Per Share ($)":"Average Cost Per Share ($)";
-  document.querySelector("#investment-current-price-label").textContent=isOption?"Current Premium Per Share ($)":"Current Share Price ($)";
+  document.querySelector("#investment-average-cost-label").textContent=isOption?"Purchase Price Per Contract ($)":"Purchase Price Per Share ($)";
+  document.querySelector("#investment-current-price-label").textContent=isOption?"Estimated Price Per Contract ($)":"Estimated Price Per Share ($)";
   document.querySelector("#investment-strike").required=isOption;
   document.querySelector("#investment-expiration").required=isOption;
 }
@@ -693,6 +693,7 @@ function openInvestmentModal(item) {
   document.querySelector("#investment-average-cost").value=item?item.average_cost:"";
   document.querySelector("#investment-current-price").value=item?item.current_price:"";
   document.querySelector("#investment-option-type").value=item?(item.option_type||"call"):"call";
+  document.querySelector("#investment-option-position").value=item?(item.option_position||"buy"):"buy";
   document.querySelector("#investment-strike").value=item?(item.strike_price??""):"";
   document.querySelector("#investment-expiration").value=item?(item.expiration_date||""):"";
   updateInvestmentFormFields();
@@ -719,11 +720,12 @@ document.querySelector("#investment-form")?.addEventListener("submit",async func
     average_cost:averageCost,
     current_price:currentPrice,
     option_type:assetType==="option"?document.querySelector("#investment-option-type").value:null,
+    option_position:assetType==="option"?document.querySelector("#investment-option-position").value:null,
     strike_price:assetType==="option"?Number(document.querySelector("#investment-strike").value):null,
     expiration_date:assetType==="option"?document.querySelector("#investment-expiration").value:null,
     created_by:currentUserId
   };
-  if(assetType==="option"&&(!Number.isFinite(payload.strike_price)||payload.strike_price<0||!payload.expiration_date)){financeSetMessage("investment-message","Enter a valid strike price and expiration date.");return;}
+  if(assetType==="option"&&(!Number.isFinite(payload.strike_price)||payload.strike_price<0||!payload.expiration_date||!["buy","sold"].includes(payload.option_position))){financeSetMessage("investment-message","Enter a valid strike price and expiration date.");return;}
   const save=document.querySelector("#investment-save");
   save.disabled=true;save.textContent="Saving…";
   const result=editingInvestmentId
