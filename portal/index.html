@@ -192,6 +192,25 @@
     .today-task-empty{padding:13px 4px;color:#8997a2;font-size:11px}
     @media(max-width:650px){.portal-dashboard-head{align-items:flex-start}.portal-dashboard-head .portal-button{padding:11px 13px}.today-todo-heading{flex-wrap:wrap}}
 
+
+    .investment-section{margin-top:30px;padding-top:24px;border-top:1px solid #e8eef2}
+    .investment-section .finance-subheading{margin-top:20px}
+    .investment-table{min-width:1040px}
+    .investment-table td{white-space:nowrap}
+    .investment-holding-name{font-weight:700;color:#20364a}
+    .investment-owner-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+    .investment-owner-card{padding:15px;border:1px solid #e3eaf0;background:#fbfcfd}
+    .investment-owner-card strong{display:block;font:700 14px Manrope;color:#20364a;margin-bottom:7px}
+    .investment-owner-card span{font-size:10px;color:#748493}
+    .investment-positive{color:#26734d!important;font-weight:700}
+    .investment-negative{color:#a64d3c!important;font-weight:700}
+    .investment-type-pill{display:inline-block;padding:4px 7px;background:#eef3f7;color:#557087;font-size:9px;font-weight:700;text-transform:uppercase}
+    .investment-actions{display:flex;gap:7px;align-items:center}
+    .investment-actions button{border:1px solid #e2e8ed;background:#fff;color:#526577;padding:6px 8px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+    .investment-actions button:hover{border-color:#3979a8;color:#3979a8}
+    .investment-option-fields{display:contents}
+    @media(max-width:650px){.investment-owner-summary{grid-template-columns:1fr}}
+
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
@@ -279,6 +298,23 @@
         <div class="owner-capital-grid" id="owner-capital-summary"><div class="owner-capital-card">Loading owner balances…</div></div>
         <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Owner</th><th>Type</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody id="owner-capital-rows"><tr><td colspan="6" class="finance-empty">Loading owner entries…</td></tr></tbody></table></div>
         <p class="finance-note">Important: owner deposits and withdrawals are tracked separately from business income and expenses. Deposits do not count as revenue, and withdrawals do not count as operating expenses. Entries are shared between Ben and Dane.</p>
+
+        <div class="investment-section" id="investment-section">
+          <div class="finance-heading">
+            <div><p class="portal-kicker">Investment Tracking</p><h2>Stock &amp; Options Ownership</h2><p class="portal-copy">Track personally owned shares and options contracts for each owner. Prices are entered and updated manually.</p></div>
+            <div class="finance-actions"><button class="finance-button primary" id="add-investment" type="button">+ Add Holding</button></div>
+          </div>
+          <div class="finance-metrics">
+            <div class="finance-metric"><span>Total Cost Basis</span><strong id="investment-cost-basis">$0.00</strong><small>Original purchase cost</small></div>
+            <div class="finance-metric"><span>Current Market Value</span><strong id="investment-market-value">$0.00</strong><small>Based on entered prices</small></div>
+            <div class="finance-metric"><span>Unrealized Profit / Loss</span><strong id="investment-unrealized">$0.00</strong><small>Market value minus cost basis</small></div>
+          </div>
+          <div class="finance-subheading"><h3>Owner Holdings</h3></div>
+          <div class="investment-owner-summary" id="investment-owner-summary"><div class="finance-empty">Loading owner holdings…</div></div>
+          <div class="finance-subheading"><h3>All Holdings</h3></div>
+          <div class="finance-table-wrap"><table class="finance-table investment-table"><thead><tr><th>Owner</th><th>Holding</th><th>Type</th><th>Quantity</th><th>Cost / Unit</th><th>Current / Unit</th><th>Cost Basis</th><th>Market Value</th><th>Unrealized P/L</th><th></th></tr></thead><tbody id="investment-holding-rows"><tr><td colspan="10" class="finance-empty">Loading holdings…</td></tr></tbody></table></div>
+          <p class="finance-note">Stock values use shares × share price. Options use contracts × 100 × premium per share. Values are estimates based on manually entered prices; this section does not execute trades or connect to a brokerage.</p>
+        </div>
       </section></details>
       <section class="finance-modal portal-hidden" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
         <form class="finance-modal-card" id="activity-form">
@@ -310,6 +346,26 @@
           <div class="finance-modal-actions"><button class="task-cancel" id="capital-cancel" type="button">Cancel</button><button class="portal-button" id="capital-save" type="submit">Save Owner Entry</button></div>
         </form>
       </section>
+
+      <section class="finance-modal portal-hidden" id="investment-modal" role="dialog" aria-modal="true" aria-labelledby="investment-modal-title">
+        <form class="finance-modal-card" id="investment-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Portfolio Holding</p><h3 id="investment-modal-title">Add Holding</h3></div><button class="finance-close" id="investment-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field"><label for="investment-asset-type">Asset Type</label><select id="investment-asset-type"><option value="stock">Stock</option><option value="option">Option</option></select></div>
+            <div class="finance-field"><label for="investment-symbol">Ticker Symbol</label><input id="investment-symbol" maxlength="12" required placeholder="e.g. AAPL"></div>
+            <div class="finance-field full"><label for="investment-company">Company / Security Name (optional)</label><input id="investment-company" maxlength="100" placeholder="Company or fund name"></div>
+            <div class="finance-field"><label for="investment-quantity" id="investment-quantity-label">Number Of Shares</label><input id="investment-quantity" type="number" min="0.000001" step="0.000001" required placeholder="0"></div>
+            <div class="finance-field"><label for="investment-average-cost" id="investment-average-cost-label">Average Cost Per Share ($)</label><input id="investment-average-cost" type="number" min="0" step="0.000001" required placeholder="0.00"></div>
+            <div class="finance-field"><label for="investment-current-price" id="investment-current-price-label">Current Share Price ($)</label><input id="investment-current-price" type="number" min="0" step="0.000001" required placeholder="0.00"></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-option-type">Option Type</label><select id="investment-option-type"><option value="call">Call</option><option value="put">Put</option></select></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-strike">Strike Price ($)</label><input id="investment-strike" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-expiration">Expiration Date</label><input id="investment-expiration" type="date"></div>
+          </div>
+          <p class="finance-message" id="investment-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="investment-cancel" type="button">Cancel</button><button class="portal-button" id="investment-save" type="submit">Save Holding</button></div>
+        </form>
+      </section>
+
       <details class="dashboard-tab" id="tasks-tab"><summary><span>To-Do’s &amp; Planning</span><small>Shared tasks, assignments, and schedules</small></summary>
       <section class="tasks-section" id="tasks-section">
         <div class="tasks-heading">
