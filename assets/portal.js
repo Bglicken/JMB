@@ -635,8 +635,9 @@ document.querySelector("#finance-section")?.addEventListener("click",async funct
 
 function investmentAmounts(item) {
   const multiplier=1;
-  const cost=Number(item.quantity)*Number(item.average_cost)*multiplier;
-  const value=Number(item.quantity)*Number(item.current_price)*multiplier;
+  const positionSign=item.asset_type==="option"&&item.option_position==="sold"?-1:1;
+  const cost=Number(item.quantity)*Number(item.average_cost)*multiplier*positionSign;
+  const value=Number(item.quantity)*Number(item.current_price)*multiplier*positionSign;
   return {cost:cost,value:value,profit:value-cost};
 }
 function renderInvestments() {
@@ -674,7 +675,7 @@ function updateInvestmentFormFields() {
   const isOption=document.querySelector("#investment-asset-type").value==="option";
   document.querySelectorAll(".investment-option-only").forEach(function(field){field.classList.toggle("portal-hidden",!isOption);});
   document.querySelector("#investment-quantity-label").textContent=isOption?"Number Of Contracts":"Number Of Shares";
-  document.querySelector("#investment-average-cost-label").textContent=isOption?"Purchase Price Per Contract ($)":"Purchase Price Per Share ($)";
+  document.querySelector("#investment-average-cost-label").textContent=isOption?"Entry Price Per Contract ($)":"Purchase Price Per Share ($)";
   document.querySelector("#investment-current-price-label").textContent=isOption?"Estimated Price Per Contract ($)":"Estimated Price Per Share ($)";
   document.querySelector("#investment-strike").required=isOption;
   document.querySelector("#investment-expiration").required=isOption;
