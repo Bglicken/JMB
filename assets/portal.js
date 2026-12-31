@@ -451,6 +451,8 @@ taskForm?.addEventListener("submit",async function(event) {
 let financeOwners = [];
 let activityRecords = [];
 let capitalEntries = [];
+let investmentHoldings = [];
+let editingInvestmentId = null;
 
 function financeEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, function(char) {
@@ -524,6 +526,7 @@ function renderFinance() {
   renderActivityRows("flipping","flipping-activity-rows");
   renderOwnerCapitalSummary();
   renderCapitalRows();
+  renderInvestments();
   const businessNet=activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
   const flippingNet=activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
   const ownerNet=capitalEntries.reduce(function(a,x){return a+(x.entry_type==="deposit"?1:-1)*Number(x.amount);},0);
@@ -536,7 +539,8 @@ async function loadFinancials() {
   const results=await Promise.all([
     supabase.from("owner_access").select("owner_id,display_name").eq("is_active",true),
     supabase.from("activity_transactions").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false}),
-    supabase.from("owner_capital_entries").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false})
+    supabase.from("owner_capital_entries").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false}),
+    supabase.from("owner_investment_holdings").select("*").order("created_at",{ascending:false})
   ]);
   if(results.some(function(result){return result.error;})){
     document.querySelector("#business-activity-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load financial records. Refresh and try again.</td></tr>';
@@ -547,6 +551,7 @@ async function loadFinancials() {
   financeOwners=results[0].data||[];
   activityRecords=results[1].data||[];
   capitalEntries=results[2].data||[];
+  investmentHoldings=results[3].data||[];
   renderFinance();
 }
 document.querySelector("#add-activity")?.addEventListener("click",function(){
@@ -622,6 +627,120 @@ document.querySelector("#finance-section")?.addEventListener("click",async funct
     if(item&&window.confirm("Delete this owner deposit / withdrawal entry?")){
       const result=await supabase.from("owner_capital_entries").delete().eq("id",item.id);
       if(result.error)window.alert("Unable to delete this owner entry.");else await loadFinancials();
+    }
+  }
+});
+
+
+function investmentAmounts(item) {
+  const multiplier=item.asset_type==="option"?100:1;
+  const cost=Number(item.quantity)*Number(item.average_cost)*multiplier;
+  const value=Number(item.quantity)*Number(item.current_price)*multiplier;
+  return {cost:cost,value:value,profit:value-cost};
+}
+function renderInvestments() {
+  const total=investmentHoldings.reduce(function(acc,item){const a=investmentAmounts(item);acc.cost+=a.cost;acc.value+=a.value;return acc;},{cost:0,value:0});
+  const profit=total.value-total.cost;
+  document.querySelector("#investment-cost-basis").textContent=financeMoney(total.cost);
+  document.querySelector("#investment-market-value").textContent=financeMoney(total.value);
+  const profitEl=document.querySelector("#investment-unrealized");
+  profitEl.textContent=(profit>0?"+":profit<0?"−":"")+financeMoney(Math.abs(profit));
+  profitEl.classList.toggle("investment-positive",profit>0);
+  profitEl.classList.toggle("investment-negative",profit<0);
+  const summary=document.querySelector("#investment-owner-summary");
+  summary.innerHTML=financeOwners.map(function(owner){
+    const holdings=investmentHoldings.filter(function(item){return item.owner_id===owner.owner_id;});
+    const value=holdings.reduce(function(sum,item){return sum+investmentAmounts(item).value;},0);
+    return '<article class="investment-owner-card"><strong>'+financeEscape(owner.display_name)+'</strong><span>'+holdings.length+' holding'+(holdings.length===1?"":"s")+' · Current value '+financeMoney(value)+'</span></article>';
+  }).join("")||'<div class="finance-empty">No active owners found.</div>';
+  const target=document.querySelector("#investment-holding-rows");
+  if(!investmentHoldings.length){target.innerHTML='<tr><td colspan="10" class="finance-empty">No stocks or options recorded yet. Add your first holding to get started.</td></tr>';return;}
+  target.innerHTML=investmentHoldings.map(function(item){
+    const a=investmentAmounts(item);
+    const isOption=item.asset_type==="option";
+    const details=isOption
+      ? (item.option_type.toUpperCase()+" · $"+financeEscape(Number(item.strike_price).toLocaleString(undefined,{maximumFractionDigits:4}))+" · Exp "+financeEscape(financeDate(item.expiration_date)))
+      : (item.company_name?financeEscape(item.company_name):"Common stock");
+    const qty=Number(item.quantity).toLocaleString(undefined,{maximumFractionDigits:6})+(isOption?" contracts":" shares");
+    const pnlClass=a.profit>0?"investment-positive":a.profit<0?"investment-negative":"";
+    const actions=item.owner_id===currentUserId
+      ? '<div class="investment-actions"><button type="button" data-edit-investment="'+financeEscape(item.id)+'">Edit</button><button type="button" data-delete-investment="'+financeEscape(item.id)+'">Delete</button></div>'
+      : "—";
+    return '<tr><td>'+financeEscape(financeOwnerName(item.owner_id))+'</td><td><span class="investment-holding-name">'+financeEscape(item.symbol)+'</span><br><span style="font-size:10px;color:#8493a0">'+details+'</span></td><td><span class="investment-type-pill">'+(isOption?"Option":"Stock")+'</span></td><td>'+qty+'</td><td>'+financeMoney(item.average_cost)+'</td><td>'+financeMoney(item.current_price)+'</td><td>'+financeMoney(a.cost)+'</td><td>'+financeMoney(a.value)+'</td><td class="'+pnlClass+'">'+(a.profit>0?"+":a.profit<0?"−":"")+financeMoney(Math.abs(a.profit))+'</td><td>'+actions+'</td></tr>';
+  }).join("");
+}
+function updateInvestmentFormFields() {
+  const isOption=document.querySelector("#investment-asset-type").value==="option";
+  document.querySelectorAll(".investment-option-only").forEach(function(field){field.classList.toggle("portal-hidden",!isOption);});
+  document.querySelector("#investment-quantity-label").textContent=isOption?"Number Of Contracts":"Number Of Shares";
+  document.querySelector("#investment-average-cost-label").textContent=isOption?"Average Premium Per Share ($)":"Average Cost Per Share ($)";
+  document.querySelector("#investment-current-price-label").textContent=isOption?"Current Premium Per Share ($)":"Current Share Price ($)";
+  document.querySelector("#investment-strike").required=isOption;
+  document.querySelector("#investment-expiration").required=isOption;
+}
+function openInvestmentModal(item) {
+  editingInvestmentId=item?item.id:null;
+  const form=document.querySelector("#investment-form");
+  form.reset();
+  financeSetMessage("investment-message","");
+  document.querySelector("#investment-modal-title").textContent=item?"Edit Holding":"Add Holding";
+  document.querySelector("#investment-save").textContent=item?"Save Changes":"Save Holding";
+  document.querySelector("#investment-asset-type").value=item?item.asset_type:"stock";
+  document.querySelector("#investment-symbol").value=item?item.symbol:"";
+  document.querySelector("#investment-company").value=item?(item.company_name||""):"";
+  document.querySelector("#investment-quantity").value=item?item.quantity:"";
+  document.querySelector("#investment-average-cost").value=item?item.average_cost:"";
+  document.querySelector("#investment-current-price").value=item?item.current_price:"";
+  document.querySelector("#investment-option-type").value=item?(item.option_type||"call"):"call";
+  document.querySelector("#investment-strike").value=item?(item.strike_price??""):"";
+  document.querySelector("#investment-expiration").value=item?(item.expiration_date||""):"";
+  updateInvestmentFormFields();
+  openFinanceModal("investment-modal");
+}
+document.querySelector("#add-investment")?.addEventListener("click",function(){openInvestmentModal(null);});
+document.querySelector("#investment-asset-type")?.addEventListener("change",updateInvestmentFormFields);
+["investment-close","investment-cancel"].forEach(function(id){document.querySelector("#"+id)?.addEventListener("click",function(){closeFinanceModal("investment-modal");});});
+document.querySelector("#investment-form")?.addEventListener("submit",async function(event){
+  event.preventDefault();
+  const assetType=document.querySelector("#investment-asset-type").value;
+  const quantity=Number(document.querySelector("#investment-quantity").value);
+  const averageCost=Number(document.querySelector("#investment-average-cost").value);
+  const currentPrice=Number(document.querySelector("#investment-current-price").value);
+  const symbol=document.querySelector("#investment-symbol").value.trim().toUpperCase();
+  if(!/^[A-Z0-9.]{1,12}$/.test(symbol)){financeSetMessage("investment-message","Enter a valid ticker symbol.");return;}
+  if(!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(averageCost)||averageCost<0||!Number.isFinite(currentPrice)||currentPrice<0){financeSetMessage("investment-message","Enter a valid quantity and non-negative prices.");return;}
+  const payload={
+    owner_id:currentUserId,
+    asset_type:assetType,
+    symbol:symbol,
+    company_name:document.querySelector("#investment-company").value.trim()||null,
+    quantity:quantity,
+    average_cost:averageCost,
+    current_price:currentPrice,
+    option_type:assetType==="option"?document.querySelector("#investment-option-type").value:null,
+    strike_price:assetType==="option"?Number(document.querySelector("#investment-strike").value):null,
+    expiration_date:assetType==="option"?document.querySelector("#investment-expiration").value:null,
+    created_by:currentUserId
+  };
+  if(assetType==="option"&&(!Number.isFinite(payload.strike_price)||payload.strike_price<0||!payload.expiration_date)){financeSetMessage("investment-message","Enter a valid strike price and expiration date.");return;}
+  const save=document.querySelector("#investment-save");
+  save.disabled=true;save.textContent="Saving…";
+  const result=editingInvestmentId
+    ? await supabase.from("owner_investment_holdings").update(payload).eq("id",editingInvestmentId).eq("owner_id",currentUserId)
+    : await supabase.from("owner_investment_holdings").insert(payload);
+  save.disabled=false;save.textContent=editingInvestmentId?"Save Changes":"Save Holding";
+  if(result.error){financeSetMessage("investment-message","Unable to save this holding. Check the details and try again.");return;}
+  closeFinanceModal("investment-modal");await loadFinancials();
+});
+document.querySelector("#investment-section")?.addEventListener("click",async function(event){
+  const edit=event.target.closest("[data-edit-investment]");
+  const remove=event.target.closest("[data-delete-investment]");
+  if(edit){const item=investmentHoldings.find(function(row){return row.id===edit.dataset.editInvestment&&row.owner_id===currentUserId;});if(item)openInvestmentModal(item);}
+  if(remove){
+    const item=investmentHoldings.find(function(row){return row.id===remove.dataset.deleteInvestment&&row.owner_id===currentUserId;});
+    if(item&&window.confirm("Delete your "+item.symbol+" holding?")){
+      const result=await supabase.from("owner_investment_holdings").delete().eq("id",item.id).eq("owner_id",currentUserId);
+      if(result.error)window.alert("Unable to delete this holding.");else await loadFinancials();
     }
   }
 });
