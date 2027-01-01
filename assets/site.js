@@ -50,3 +50,29 @@ themeButtons.forEach((button) => {
   button.addEventListener("click", () => applySiteTheme(button.dataset.themeChoice));
 });
 applySiteTheme(initialTheme);
+
+
+// Open and close the compact appearance menu from its single lightbulb button.
+const themeToggle = document.querySelector(".theme-toggle");
+const themeMenu = document.querySelector("#theme-menu");
+if (themeToggle && themeMenu) {
+  const setThemeMenuOpen = (open) => {
+    themeMenu.hidden = !open;
+    themeToggle.setAttribute("aria-expanded", String(open));
+  };
+  themeToggle.addEventListener("click", () => {
+    setThemeMenuOpen(themeMenu.hidden);
+  });
+  themeMenu.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.addEventListener("click", () => setThemeMenuOpen(false));
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".theme-control")) setThemeMenuOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !themeMenu.hidden) {
+      setThemeMenuOpen(false);
+      themeToggle.focus();
+    }
+  });
+}
