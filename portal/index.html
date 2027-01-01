@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,7 +43,7 @@
     .portal-account h2{font:700 20px Manrope;margin:0 0 8px}
     .portal-account .portal-form{margin-top:20px}
     .portal-note{font-size:11px;color:#8493a0;line-height:1.7;margin-top:24px}
-    @media(max-width:650px){.portal-wrap{margin:25px auto}.portal-top{align-items:flex-start}.portal-card{padding:25px}}
+    @media(max-width:650px){.portal-wrap{margin:25px auto}.portal-top{align-items:center}.portal-card{padding:25px}}
 
     .tasks-section{margin-top:38px;padding:30px;border:1px solid #e3eaf0;background:#fff}
     .tasks-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
@@ -166,7 +166,7 @@
 
 
     .portal-top{margin-bottom:28px}
-    .portal-menu{position:relative;margin-left:auto}
+    .portal-menu{position:relative;margin-left:auto}\n    .portal-theme-control{flex:0 0 auto;margin-left:10px}\n    .portal-theme-control .theme-switcher{top:calc(100% + 10px);right:0;left:auto}\n    @media(max-width:650px){.portal-theme-control{margin-left:6px}}
     .portal-menu>summary{width:42px;height:42px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;list-style:none;border:1px solid #dce5eb;background:#fff}
     .portal-menu>summary::-webkit-details-marker{display:none}
     .portal-menu>summary span{display:block;width:18px;height:2px;background:#20364a;border-radius:2px}
@@ -426,6 +426,16 @@
           <button type="button" id="menu-account-settings">Account Settings</button>
         </nav>
       </details>
+      <div class="theme-control portal-theme-control">
+        <button class="theme-toggle" type="button" aria-label="Choose color theme" aria-expanded="false" aria-controls="portal-theme-menu" title="Color theme">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.6.42 1 1.02 1 1.75h6c0-.73.4-1.33 1-1.75A7 7 0 0 0 12 2Z"/><path d="M12 0v1M3.5 3.5l.8.8m15.4-.8-.8.8M1 11h1m20 0h1"/></svg>
+        </button>
+        <div class="theme-switcher" id="portal-theme-menu" role="group" aria-label="Color theme" aria-hidden="true" inert>
+          <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light theme" title="Light"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg></button>
+        </div>
+      </div>
     </header>
 
     <section class="portal-card" id="login-panel">
@@ -667,3 +677,10 @@
   </main>
 </body>
 </html>
+
+<style>
+/* Keep the dashboard's top brand readable in dark appearance. */
+:root[data-theme="dark"] .portal-brand .brand-name{color:#e8edf2}
+@media(prefers-color-scheme:dark){:root[data-theme="system"] .portal-brand .brand-name{color:#e8edf2}}
+:root[data-theme="light"] .portal-brand .brand-name{color:#182838}
+</style>
