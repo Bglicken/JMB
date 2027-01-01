@@ -508,6 +508,8 @@ let activityRecords = [];
 let capitalEntries = [];
 let investmentHoldings = [];
 let editingInvestmentId = null;
+let inventoryItems = [];
+let editingInventoryId = null;
 
 function financeEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, function(char) {
@@ -524,6 +526,10 @@ function financeMoney(value) {
 function financeDate(value) {
   if (!value) return "—";
   return new Date(value+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function financeTimestampDate(value) {
+  if (!value) return "—";
+  return new Date(value).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 }
 function financeOwnerName(id) {
   return financeOwners.find(function(owner){return owner.owner_id===id;})?.display_name || "Former Owner";
@@ -567,6 +573,77 @@ function renderOwnerCapitalSummary() {
     return '<article class="owner-capital-card"><h4>'+financeEscape(owner.display_name)+'</h4><div class="owner-capital-values"><div><span>Deposited</span><strong>'+financeMoney(deposited)+'</strong></div><div><span>Withdrawn</span><strong>'+financeMoney(withdrawn)+'</strong></div><div><span>Net In</span><strong>'+financeMoney(deposited-withdrawn)+'</strong></div></div></article>';
   }).join("");
 }
+function renderInventory() {
+  const total=inventoryItems.reduce(function(sum,item){
+    const value=item.estimated_value===null||item.estimated_value===""?0:Number(item.estimated_value);
+    return Number.isFinite(value)?sum+value:sum;
+  },0);
+  document.querySelector("#inventory-total-value").textContent=financeMoney(total);
+  document.querySelector("#inventory-item-count").textContent=String(inventoryItems.length);
+  const target=document.querySelector("#inventory-item-rows");
+  if(!inventoryItems.length){
+    target.innerHTML='<tr><td colspan="4" class="finance-empty">No inventory recorded yet. Add your first item to get started.</td></tr>';
+    return;
+  }
+  target.innerHTML=inventoryItems.map(function(item){
+    const name=item.name?financeEscape(item.name):"";
+    const hasValue=item.estimated_value!==null&&item.estimated_value!=="";
+    const value=hasValue?financeMoney(item.estimated_value):"";
+    const actions='<div class="investment-actions"><button type="button" data-edit-inventory="'+financeEscape(item.id)+'">Edit</button><button type="button" data-delete-inventory="'+financeEscape(item.id)+'">Delete</button></div>';
+    return '<tr><td class="'+(name?"":"inventory-missing")+'">'+name+'</td><td class="'+(hasValue?"":"inventory-missing")+'">'+value+'</td><td>'+financeDate(item.date_added)+'</td><td>'+actions+'</td></tr>';
+  }).join("");
+}
+function openInventoryModal(item) {
+  editingInventoryId=item?item.id:null;
+  const form=document.querySelector("#inventory-form");
+  form.reset();
+  financeSetMessage("inventory-message","");
+  document.querySelector("#inventory-modal-title").textContent=item?"Edit Inventory Item":"Add Inventory Item";
+  document.querySelector("#inventory-save").textContent=item?"Save Changes":"Save Inventory Item";
+  document.querySelector("#inventory-name").value=item?.name||"";
+  document.querySelector("#inventory-value").value=item?.estimated_value??"";
+  openFinanceModal("inventory-modal");
+}
+document.querySelector("#add-inventory-item")?.addEventListener("click",function(){openInventoryModal(null);});
+["inventory-close","inventory-cancel"].forEach(function(id){document.querySelector("#"+id)?.addEventListener("click",function(){closeFinanceModal("inventory-modal");});});
+document.querySelector("#inventory-form")?.addEventListener("submit",async function(event){
+  event.preventDefault();
+  const rawValue=document.querySelector("#inventory-value").value.trim();
+  const value=rawValue===""?null:Number(rawValue);
+  if(value!==null&&(!Number.isFinite(value)||value<0)){
+    financeSetMessage("inventory-message","Enter a valid non-negative estimated value, or leave it blank.");
+    return;
+  }
+  const payload={
+    name:document.querySelector("#inventory-name").value.trim()||null,
+    estimated_value:value
+  };
+  const save=document.querySelector("#inventory-save");
+  save.disabled=true;save.textContent="Saving…";
+  const result=editingInventoryId
+    ? await supabase.from("owner_inventory_items").update(payload).eq("id",editingInventoryId)
+    : await supabase.from("owner_inventory_items").insert({...payload,created_by:currentUserId});
+  save.disabled=false;save.textContent=editingInventoryId?"Save Changes":"Save Inventory Item";
+  if(result.error){financeSetMessage("inventory-message","Unable to save this inventory item. Please try again.");return;}
+  closeFinanceModal("inventory-modal");
+  await loadFinancials();
+});
+document.querySelector("#inventory-section")?.addEventListener("click",async function(event){
+  const edit=event.target.closest("[data-edit-inventory]");
+  const remove=event.target.closest("[data-delete-inventory]");
+  if(edit){
+    const item=inventoryItems.find(function(row){return row.id===edit.dataset.editInventory;});
+    if(item)openInventoryModal(item);
+  }
+  if(remove){
+    const item=inventoryItems.find(function(row){return row.id===remove.dataset.deleteInventory;});
+    if(item&&window.confirm('Delete inventory item "'+(item.name||"Unnamed Item")+'"?')){
+      const result=await supabase.from("owner_inventory_items").delete().eq("id",item.id);
+      if(result.error)window.alert("Unable to delete this inventory item.");else await loadFinancials();
+    }
+  }
+});
+
 function renderFinance() {
   ["business","flipping"].forEach(function(type){
     const records=activityRecords.filter(function(item){return item.activity_type===type;});
@@ -582,6 +659,7 @@ function renderFinance() {
   renderOwnerCapitalSummary();
   renderCapitalRows();
   renderInvestments();
+  renderInventory();
   const businessNet=activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="business"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
   const flippingNet=activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="income";}).reduce(function(a,x){return a+Number(x.amount);},0)-activityRecords.filter(function(x){return x.activity_type==="flipping"&&x.direction==="expense";}).reduce(function(a,x){return a+Number(x.amount);},0);
   const ownerNet=capitalEntries.reduce(function(a,x){return a+(x.entry_type==="deposit"?1:-1)*Number(x.amount);},0);
@@ -596,7 +674,8 @@ async function loadFinancials() {
     supabase.from("owner_access").select("owner_id,display_name").eq("is_active",true),
     supabase.from("activity_transactions").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false}),
     supabase.from("owner_capital_entries").select("*").order("occurred_on",{ascending:false}).order("created_at",{ascending:false}),
-    supabase.from("owner_investment_holdings").select("*").order("created_at",{ascending:false})
+    supabase.from("owner_investment_holdings").select("*").order("created_at",{ascending:false}),
+    supabase.from("owner_inventory_items").select("*").order("date_added",{ascending:false}).order("created_at",{ascending:false})
   ]);
   if(results.some(function(result){return result.error;})){
     document.querySelector("#business-activity-rows").innerHTML='<tr><td colspan="6" class="finance-empty">Unable to load financial records. Refresh and try again.</td></tr>';
@@ -609,6 +688,7 @@ async function loadFinancials() {
   activityRecords=results[1].data||[];
   capitalEntries=results[2].data||[];
   investmentHoldings=results[3].data||[];
+  inventoryItems=results[4].data||[];
   renderFinance();
 }
 document.querySelector("#add-activity")?.addEventListener("click",function(){
@@ -699,15 +779,17 @@ function investmentAmounts(item) {
 function renderInvestments() {
   const total=investmentHoldings.reduce(function(acc,item){const a=investmentAmounts(item);acc.cost+=a.cost;acc.value+=a.value;return acc;},{cost:0,value:0});
   const profit=total.value-total.cost;
-  // Estimated total assets includes current stock and option values. Sold options are
-  // represented as negative values by investmentAmounts; cash and marketplace inventory
-  // remain uncounted until those tracking features are available.
+  // Estimated total assets combines entered investment values and inventory estimates.
   const estimatedInvestmentValue=investmentHoldings.reduce(function(sum,item){
     const value=investmentAmounts(item).value;
     return Number.isFinite(value)?sum+value:sum;
   },0);
+  const estimatedInventoryValue=inventoryItems.reduce(function(sum,item){
+    const value=item.estimated_value===null||item.estimated_value===""?0:Number(item.estimated_value);
+    return Number.isFinite(value)?sum+value:sum;
+  },0);
   const overviewAssets=document.querySelector("#overview-total-assets");
-  if(overviewAssets) overviewAssets.textContent=financeMoney(estimatedInvestmentValue);
+  if(overviewAssets) overviewAssets.textContent=financeMoney(estimatedInvestmentValue+estimatedInventoryValue);
   document.querySelector("#investment-cost-basis").textContent=financeMoney(total.cost);
   document.querySelector("#investment-market-value").textContent=financeMoney(total.value);
   const profitEl=document.querySelector("#investment-unrealized");
@@ -715,7 +797,7 @@ function renderInvestments() {
   profitEl.classList.toggle("investment-positive",profit>0);
   profitEl.classList.toggle("investment-negative",profit<0);
   const target=document.querySelector("#investment-holding-rows");
-  if(!investmentHoldings.length){target.innerHTML='<tr><td colspan="9" class="finance-empty">No stocks or options recorded yet. Add your first holding to get started.</td></tr>';return;}
+  if(!investmentHoldings.length){target.innerHTML='<tr><td colspan="10" class="finance-empty">No stocks or options recorded yet. Add your first holding to get started.</td></tr>';return;}
   target.innerHTML=investmentHoldings.map(function(item){
     const a=investmentAmounts(item);
     const isOption=item.asset_type==="option";
@@ -725,7 +807,7 @@ function renderInvestments() {
     const qty=Number(item.quantity).toLocaleString(undefined,{maximumFractionDigits:6})+(isOption?" contracts":" shares");
     const pnlClass=a.profit>0?"investment-positive":a.profit<0?"investment-negative":"";
     const actions='<div class="investment-actions"><button type="button" data-edit-investment="'+financeEscape(item.id)+'">Edit</button><button type="button" data-delete-investment="'+financeEscape(item.id)+'">Delete</button></div>';
-    return '<tr><td><span class="investment-holding-name">'+financeEscape(item.symbol)+'</span><br><span style="font-size:10px;color:#8493a0">'+details+'</span></td><td><span class="investment-type-pill">'+(isOption?"Option":"Stock")+'</span></td><td>'+qty+'</td><td>'+financeMoney(item.average_cost)+'</td><td>'+financeMoney(item.current_price)+'</td><td>'+financeMoney(a.cost)+'</td><td>'+financeMoney(a.value)+'</td><td class="'+pnlClass+'">'+(a.profit>0?"+":a.profit<0?"−":"")+financeMoney(Math.abs(a.profit))+'</td><td>'+actions+'</td></tr>';
+    return '<tr><td><span class="investment-holding-name">'+financeEscape(item.symbol)+'</span><br><span style="font-size:10px;color:#8493a0">'+details+'</span></td><td><span class="investment-type-pill">'+(isOption?"Option":"Stock")+'</span></td><td>'+qty+'</td><td>'+financeMoney(item.average_cost)+'</td><td>'+financeMoney(item.current_price)+'</td><td>'+financeTimestampDate(item.price_last_updated_at)+'</td><td>'+financeMoney(a.cost)+'</td><td>'+financeMoney(a.value)+'</td><td class="'+pnlClass+'">'+(a.profit>0?"+":a.profit<0?"−":"")+financeMoney(Math.abs(a.profit))+'</td><td>'+actions+'</td></tr>';
   }).join("");
 }
 function updateInvestmentFormFields() {

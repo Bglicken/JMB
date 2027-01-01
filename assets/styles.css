@@ -48,3 +48,60 @@
   .form-field input::placeholder,.form-field textarea::placeholder{color:#91a3b2}
   .form-note{color:#b5c3ce}
 }
+
+
+/* Public-site gradient refresh — carries the Owner Dashboard's navy-to-blue visual language into the main site. */
+.hero h1 span{
+  background:linear-gradient(105deg,#3979a8 0%,#6ba5ca 52%,#245d84 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+}
+.art-core{
+  background:linear-gradient(135deg,#10243a 0%,#173d5b 58%,#245d84 100%);
+  box-shadow:0 20px 55px rgba(16,36,58,.22);
+}
+.intro-band{
+  background:linear-gradient(118deg,#10243a 0%,#173d5b 68%,#245d84 100%);
+}
+.contact-section{
+  background:linear-gradient(118deg,#10243a 0%,#173d5b 68%,#245d84 100%);
+}
+.button-primary{
+  background:linear-gradient(115deg,#10243a 0%,#245d84 100%);
+  transition:background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.button-primary:hover{
+  background:linear-gradient(115deg,#245d84 0%,#3979a8 100%);
+  box-shadow:0 8px 20px rgba(16,36,58,.16);
+  transform:translateY(-1px);
+}
+@media(prefers-color-scheme:dark){
+  .hero h1 span{
+    background:linear-gradient(105deg,#8fc1e0 0%,#b5d6e9 52%,#6fa9cf 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+  }
+  .art-core{
+    background:linear-gradient(135deg,#173d5b 0%,#245d84 68%,#3979a8 100%);
+  }
+  .intro-band,.contact-section{
+    background:linear-gradient(118deg,#0d1e2d 0%,#173d5b 68%,#245d84 100%);
+  }
+}
+
+
+/* Softer text selection in dark mode. */
+@media(prefers-color-scheme:dark){
+  ::selection{
+    background:rgba(87,145,185,.38);
+    color:#f3f7fa;
+  }
+  ::-moz-selection{
+    background:rgba(87,145,185,.38);
+    color:#f3f7fa;
+  }
+}
