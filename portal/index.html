@@ -216,6 +216,18 @@
     .investment-actions button{border:1px solid #e2e8ed;background:#fff;color:#526577;padding:6px 8px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
     .investment-actions button:hover{border-color:#3979a8;color:#3979a8}
     .investment-option-fields{display:contents}
+    .inventory-section{margin-top:0}
+    .inventory-table{min-width:540px}
+    .inventory-table td{vertical-align:middle}
+    .inventory-table td.inventory-missing{background:#fff1ef!important;box-shadow:inset 3px 0 #c65b50}
+    .inventory-table td.inventory-missing:after{content:"";display:inline-block;min-width:3px}
+    .inventory-missing-input{border-color:#c65b50!important;background:#fff4f2!important;box-shadow:inset 0 0 0 1px #c65b50}
+    .inventory-field input:placeholder-shown{border-color:#c65b50;background:#fff4f2;box-shadow:inset 0 0 0 1px #c65b50}
+    @media(prefers-color-scheme:dark){
+      .inventory-table td.inventory-missing{background:#3b292b!important;box-shadow:inset 3px 0 #d87970}
+      .inventory-missing-input,.inventory-field input:placeholder-shown{border-color:#d87970!important;background:#38282b!important;box-shadow:inset 0 0 0 1px #d87970}
+    }
+
     @media(max-width:650px){.investment-owner-summary{grid-template-columns:1fr}}
 
 
@@ -449,7 +461,7 @@
       <section class="overview-section" id="overview-section">
         <div class="overview-heading"><p class="portal-kicker">At A Glance</p><h2>Business Overview</h2><p class="portal-copy">A quick look at the numbers and work that need your attention.</p></div>
         <div class="overview-grid">
-          <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Estimated Total Assets</span><strong id="overview-total-assets">$0.00</strong><small>Stocks and options included · cash and inventory coming soon</small></article>
+          <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Estimated Total Assets</span><strong id="overview-total-assets">$0.00</strong><small>Stocks, options, and recorded inventory included · cash coming soon</small></article>
           <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Operating Business Net</span><strong id="overview-business-net">$0.00</strong><small>Income minus expenses</small></article>
           <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Flipping &amp; Reselling Net</span><strong id="overview-flipping-net">$0.00</strong><small>Sales minus costs</small></article>
           <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Owner Capital Net In</span><strong id="overview-owner-capital">$0.00</strong><small>Deposits minus withdrawals</small></article>
@@ -506,6 +518,20 @@
           <p class="finance-note">Stock values use shares × share price. Options use contracts × premium per contract. Values are estimates based on manually entered prices; this section does not execute trades or connect to a brokerage.</p>
         </div>
       </section></details>
+      <details class="dashboard-tab" id="inventory-tab"><summary><span>Inventory</span><small>Shared business and resale inventory</small></summary>
+      <section class="finance-section inventory-section" id="inventory-section">
+        <div class="finance-heading">
+          <div><p class="portal-kicker">Inventory Tracking</p><h2>Business Inventory</h2><p class="portal-copy">Keep a shared list of items owned by the business and their estimated current values.</p></div>
+          <div class="finance-actions"><button class="finance-button primary" id="add-inventory-item" type="button">+ Add Inventory Item</button></div>
+        </div>
+        <div class="finance-metrics">
+          <div class="finance-metric"><span>Total Inventory Value</span><strong id="inventory-total-value">$0.00</strong><small>Sum of entered estimated values</small></div>
+          <div class="finance-metric"><span>Items Tracked</span><strong id="inventory-item-count">0</strong><small>All recorded inventory items</small></div>
+        </div>
+        <div class="finance-subheading"><h3>All Inventory</h3></div>
+        <div class="finance-table-wrap"><table class="finance-table inventory-table"><thead><tr><th>Name</th><th>Estimated Value</th><th>Date Added</th><th></th></tr></thead><tbody id="inventory-item-rows"><tr><td colspan="4" class="finance-empty">Loading inventory…</td></tr></tbody></table></div>
+        <p class="finance-note">Name and estimated value can be filled in or updated at any time. Incomplete fields are highlighted until information is added. Date Added is recorded automatically.</p>
+      </section></details>
       <section class="finance-modal portal-hidden" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
         <form class="finance-modal-card" id="activity-form">
           <div class="finance-modal-head"><div><p class="portal-kicker">Financial Activity</p><h3 id="activity-modal-title">Add Activity</h3></div><button class="finance-close" id="activity-close" type="button" aria-label="Close">×</button></div>
@@ -553,6 +579,18 @@
           </div>
           <p class="finance-message" id="investment-message" role="status"></p>
           <div class="finance-modal-actions"><button class="task-cancel" id="investment-cancel" type="button">Cancel</button><button class="portal-button" id="investment-save" type="submit">Save Holding</button></div>
+        </form>
+      </section>
+
+      <section class="finance-modal portal-hidden" id="inventory-modal" role="dialog" aria-modal="true" aria-labelledby="inventory-modal-title">
+        <form class="finance-modal-card" id="inventory-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Inventory Details</p><h3 id="inventory-modal-title">Add Inventory Item</h3></div><button class="finance-close" id="inventory-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field full inventory-field"><label for="inventory-name">Name</label><input id="inventory-name" maxlength="180" placeholder=" "></div>
+            <div class="finance-field full inventory-field"><label for="inventory-value">Estimated Value ($)</label><input id="inventory-value" type="number" min="0" step="0.01" placeholder=" "></div>
+          </div>
+          <p class="finance-message" id="inventory-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="inventory-cancel" type="button">Cancel</button><button class="portal-button" id="inventory-save" type="submit">Save Inventory Item</button></div>
         </form>
       </section>
 
