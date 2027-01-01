@@ -26,3 +26,27 @@ if (contactForm) {
     event.preventDefault();
   });
 }
+
+
+// Persist the public site's Light / System / Dark appearance preference.
+const themeButtons = document.querySelectorAll("[data-theme-choice]");
+const themeRoot = document.documentElement;
+const savedTheme = (() => {
+  try { return localStorage.getItem("jmb-site-theme"); } catch { return null; }
+})();
+const validThemes = ["light", "system", "dark"];
+const initialTheme = validThemes.includes(savedTheme) ? savedTheme : "system";
+themeRoot.dataset.theme = initialTheme;
+
+function applySiteTheme(theme) {
+  if (!validThemes.includes(theme)) return;
+  themeRoot.dataset.theme = theme;
+  themeButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+  });
+  try { localStorage.setItem("jmb-site-theme", theme); } catch { /* Storage may be unavailable. */ }
+}
+themeButtons.forEach((button) => {
+  button.addEventListener("click", () => applySiteTheme(button.dataset.themeChoice));
+});
+applySiteTheme(initialTheme);
