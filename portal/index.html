@@ -191,6 +191,13 @@
     .today-task-meta{font-size:10px;color:#8493a0;white-space:nowrap}
     .today-task-empty{padding:13px 4px;color:#8997a2;font-size:11px}
     @media(max-width:650px){.portal-dashboard-head{align-items:flex-start}.portal-dashboard-head .portal-button{padding:11px 13px}.today-todo-heading{flex-wrap:wrap}}
+    .today-task-link{width:100%;font-family:inherit}
+    .today-in-progress .today-task-link{background:#f2f7fb;border-left:3px solid #3979a8;padding-left:10px}
+    .task-detail-actions{justify-content:flex-start;flex-wrap:wrap}
+    .task-detail-actions #task-detail-delete{margin-right:auto;color:#a64d3c}
+    #task-detail-description:empty{display:none}
+    #task-detail-meta{margin-top:15px;line-height:1.8}
+
 
 
     .investment-section{margin-top:30px;padding-top:24px;border-top:1px solid #e8eef2}
@@ -450,6 +457,9 @@
         </div>
         <section class="today-todo" id="today-todo-section">
           <div class="today-todo-heading"><div><p class="portal-kicker">Your Next Steps</p><h3>Today’s To-Do</h3><p class="portal-copy">Tasks assigned to you or left unassigned.</p></div><button type="button" class="today-view-all" id="today-view-all">View All Tasks →</button></div>
+          <h4 class="today-undated-heading">In Progress</h4>
+          <div id="today-in-progress-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
+          <h4 class="today-undated-heading">Assigned To Me</h4>
           <div id="today-due-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
           <h4 class="today-undated-heading">No Due Date</h4>
           <div id="today-undated-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
@@ -588,6 +598,19 @@
           <p class="task-form-message" id="task-form-message" role="status"></p>
           <div class="task-modal-actions"><button class="task-cancel" id="task-cancel" type="button">Cancel</button><button class="portal-button" id="task-save" type="submit">Save Task</button></div>
         </form>
+      </section>
+
+      <section class="task-modal portal-hidden" id="task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="task-detail-title">
+        <div class="task-modal-card">
+          <div class="task-modal-heading"><div><p class="portal-kicker">Task Details</p><h2 id="task-detail-title">Task</h2></div><button class="task-close" id="task-detail-close" type="button" aria-label="Close">×</button></div>
+          <p id="task-detail-description" class="task-description"></p>
+          <div id="task-detail-meta" class="task-meta"></div>
+          <div class="task-modal-actions task-detail-actions">
+            <button class="task-cancel" id="task-detail-delete" type="button">Delete</button>
+            <button class="task-cancel" id="task-detail-edit" type="button">Edit</button>
+            <button class="portal-button" id="task-detail-primary" type="button">Promote To In-Progress</button>
+          </div>
+        </div>
       </section>
 
       <p class="portal-note">This workspace is accessible only to the two approved owner accounts. Do not share your sign-in credentials.</p>
