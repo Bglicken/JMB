@@ -253,3 +253,18 @@ h1,h2{font-family:var(--serif);letter-spacing:-.065em;font-weight:650}h1{font-si
 @media(prefers-reduced-motion:reduce){
   .theme-control .theme-toggle,.theme-control .theme-switcher{transition:none!important}
 }
+
+
+/* Make room for the expanded theme selector by tightening the navigation. */
+.theme-control{flex:0 0 auto;width:36px;transition:width .24s cubic-bezier(.2,.75,.25,1)}
+.theme-control.is-open{width:158px}
+.primary-nav,.primary-nav a,.primary-nav .nav-cta{transition:gap .22s ease,font-size .22s ease,padding .22s ease}
+.primary-nav:has(.theme-control.is-open){gap:clamp(10px,1.35vw,18px)}
+.primary-nav:has(.theme-control.is-open)>a:not(.nav-cta){font-size:11px;letter-spacing:-.025em}
+.primary-nav:has(.theme-control.is-open) .nav-cta{padding:10px 12px;font-size:11px;white-space:nowrap}
+@media(max-width:800px){
+  .theme-control.is-open{width:158px}
+  .primary-nav:has(.theme-control.is-open){gap:18px}
+  .primary-nav:has(.theme-control.is-open)>a:not(.nav-cta){font-size:13px}
+  .primary-nav:has(.theme-control.is-open) .nav-cta{padding:11px 16px;font-size:13px}
+}
