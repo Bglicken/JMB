@@ -13,3 +13,38 @@
 .contact-submit{border:0;cursor:pointer}
 .form-note{margin:16px 0 0;color:#bdcbd6;font-size:11px;line-height:1.6}
 @media(max-width:800px){.contact-form{padding:25px}}
+
+/* Automatic system appearance: follows the device light/dark preference. */
+:root{color-scheme:light dark}
+@media(prefers-color-scheme:dark){
+  :root{--ink:#e7eef5;--muted:#a7b6c4;--paper:#0c1722;--line:#2b3b4b;--white:#142333}
+  body{background:#0c1722;color:var(--ink)}
+  .site-header,.site-footer{background:#101e2b;border-color:#263747;color:#9eafbd}
+  .brand-name,.brand-footer .brand-name{color:#e7eef5}
+  .primary-nav{color:#bdc9d3}
+  .primary-nav .nav-cta{background:#3979a8;color:#fff}
+  .menu-toggle span{background:#e7eef5}
+  .primary-nav{background:#101e2b}
+  .hero-lede,.section-summary,.about-copy>p:not(.eyebrow){color:#a7b6c4}
+  .hero-footnote{border-color:#2b3b4b;color:#91a3b2}
+  .art-orbit{border-color:#29465d}
+  .orbit-two{border-color:#34566e}
+  .art-node{border-color:#1b3448}
+  .art-caption{color:#91a3b2}
+  .button-primary,.text-link{color:#fff}
+  .button-primary{background:#245d84}
+  .text-link{color:#a8cde5}
+  .step-card{background:#142333;border-color:#2a3d4e}
+  .step-card p,.service-list p{color:#a7b6c4}
+  .step-icon{background:#203f57;color:#a8cde5}
+  .service-list{border-color:#ffffff25}
+  .service-list article{border-color:#ffffff25}
+  .about-panel{background:#1a3042}
+  .about-monogram{color:#e7eef5}
+  .about-note{color:#a8bdcd}
+  .contact-form{background:#142b40;border-color:#ffffff20}
+  .form-field label{color:#e7eef5}
+  .form-field input,.form-field textarea{background:#0e1e2d;border-color:#3a5062;color:#f3f7fa}
+  .form-field input::placeholder,.form-field textarea::placeholder{color:#91a3b2}
+  .form-note{color:#b5c3ce}
+}
