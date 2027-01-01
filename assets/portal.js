@@ -909,3 +909,60 @@ async function initializePortal() {
 }
 
 initializePortal();
+
+
+// Persist the Owner Dashboard's Light / System / Dark appearance preference.
+const portalThemeButtons = document.querySelectorAll("#portal-theme-menu [data-theme-choice]");
+const portalThemeRoot = document.documentElement;
+const portalSavedTheme = (() => {
+  try { return localStorage.getItem("jmb-site-theme"); } catch { return null; }
+})();
+const portalValidThemes = ["light", "system", "dark"];
+const portalInitialTheme = portalValidThemes.includes(portalSavedTheme) ? portalSavedTheme : "system";
+portalThemeRoot.dataset.theme = portalInitialTheme;
+
+function applyPortalTheme(theme) {
+  if (!portalValidThemes.includes(theme)) return;
+  portalThemeRoot.dataset.theme = theme;
+  portalThemeButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+  });
+  try { localStorage.setItem("jmb-site-theme", theme); } catch { /* Storage may be unavailable. */ }
+}
+portalThemeButtons.forEach((button) => {
+  button.addEventListener("click", () => applyPortalTheme(button.dataset.themeChoice));
+});
+applyPortalTheme(portalInitialTheme);
+
+// The selector expands from the bulb and collapses on outside interaction, matching the public site.
+const portalThemeControl = document.querySelector(".portal-theme-control");
+const portalThemeToggle = portalThemeControl?.querySelector(".theme-toggle");
+const portalThemeMenu = document.querySelector("#portal-theme-menu");
+if (portalThemeControl && portalThemeToggle && portalThemeMenu) {
+  const setPortalThemeMenuOpen = (open) => {
+    portalThemeControl.classList.toggle("is-open", open);
+    portalThemeToggle.setAttribute("aria-expanded", String(open));
+    portalThemeMenu.setAttribute("aria-hidden", String(!open));
+    portalThemeMenu.inert = !open;
+  };
+
+  portalThemeToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setPortalThemeMenuOpen(!portalThemeControl.classList.contains("is-open"));
+  });
+  portalThemeMenu.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.addEventListener("click", () => setPortalThemeMenuOpen(false));
+  });
+  document.addEventListener("click", (event) => {
+    if (!portalThemeControl.contains(event.target)) setPortalThemeMenuOpen(false);
+  });
+  document.addEventListener("focusin", (event) => {
+    if (!portalThemeControl.contains(event.target)) setPortalThemeMenuOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && portalThemeControl.classList.contains("is-open")) {
+      setPortalThemeMenuOpen(false);
+      portalThemeToggle.focus();
+    }
+  });
+}
