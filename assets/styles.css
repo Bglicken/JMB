@@ -207,3 +207,11 @@ h1,h2{font-family:var(--serif);letter-spacing:-.065em;font-weight:650}h1{font-si
   :root[data-theme="system"] .button-primary{background:linear-gradient(115deg,#245d84 0%,#3979a8 100%)}
   :root[data-theme="system"] .button-primary:hover{background:linear-gradient(115deg,#3979a8 0%,#5796c0 100%)}
 }
+
+
+/* Compact icon-based Light / System / Dark control. */
+.theme-switcher{gap:1px;padding:2px}
+.theme-switcher button{min-width:29px;height:27px;padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.theme-switcher button[data-theme-choice="light"],.theme-switcher button[data-theme-choice="dark"]{width:29px;padding:5px}
+.theme-switcher button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:800px){.primary-nav .theme-switcher{margin-top:0}}
