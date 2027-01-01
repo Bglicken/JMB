@@ -525,6 +525,10 @@ function financeDate(value) {
   if (!value) return "—";
   return new Date(value+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 }
+function financeTimestampDate(value) {
+  if (!value) return "—";
+  return new Date(value).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
 function financeOwnerName(id) {
   return financeOwners.find(function(owner){return owner.owner_id===id;})?.display_name || "Former Owner";
 }
@@ -715,7 +719,7 @@ function renderInvestments() {
   profitEl.classList.toggle("investment-positive",profit>0);
   profitEl.classList.toggle("investment-negative",profit<0);
   const target=document.querySelector("#investment-holding-rows");
-  if(!investmentHoldings.length){target.innerHTML='<tr><td colspan="9" class="finance-empty">No stocks or options recorded yet. Add your first holding to get started.</td></tr>';return;}
+  if(!investmentHoldings.length){target.innerHTML='<tr><td colspan="10" class="finance-empty">No stocks or options recorded yet. Add your first holding to get started.</td></tr>';return;}
   target.innerHTML=investmentHoldings.map(function(item){
     const a=investmentAmounts(item);
     const isOption=item.asset_type==="option";
@@ -725,7 +729,7 @@ function renderInvestments() {
     const qty=Number(item.quantity).toLocaleString(undefined,{maximumFractionDigits:6})+(isOption?" contracts":" shares");
     const pnlClass=a.profit>0?"investment-positive":a.profit<0?"investment-negative":"";
     const actions='<div class="investment-actions"><button type="button" data-edit-investment="'+financeEscape(item.id)+'">Edit</button><button type="button" data-delete-investment="'+financeEscape(item.id)+'">Delete</button></div>';
-    return '<tr><td><span class="investment-holding-name">'+financeEscape(item.symbol)+'</span><br><span style="font-size:10px;color:#8493a0">'+details+'</span></td><td><span class="investment-type-pill">'+(isOption?"Option":"Stock")+'</span></td><td>'+qty+'</td><td>'+financeMoney(item.average_cost)+'</td><td>'+financeMoney(item.current_price)+'</td><td>'+financeMoney(a.cost)+'</td><td>'+financeMoney(a.value)+'</td><td class="'+pnlClass+'">'+(a.profit>0?"+":a.profit<0?"−":"")+financeMoney(Math.abs(a.profit))+'</td><td>'+actions+'</td></tr>';
+    return '<tr><td><span class="investment-holding-name">'+financeEscape(item.symbol)+'</span><br><span style="font-size:10px;color:#8493a0">'+details+'</span></td><td><span class="investment-type-pill">'+(isOption?"Option":"Stock")+'</span></td><td>'+qty+'</td><td>'+financeMoney(item.average_cost)+'</td><td>'+financeMoney(item.current_price)+'</td><td>'+financeTimestampDate(item.price_last_updated_at)+'</td><td>'+financeMoney(a.cost)+'</td><td>'+financeMoney(a.value)+'</td><td class="'+pnlClass+'">'+(a.profit>0?"+":a.profit<0?"−":"")+financeMoney(Math.abs(a.profit))+'</td><td>'+actions+'</td></tr>';
   }).join("");
 }
 function updateInvestmentFormFields() {
