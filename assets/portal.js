@@ -644,17 +644,15 @@ function investmentAmounts(item) {
 function renderInvestments() {
   const total=investmentHoldings.reduce(function(acc,item){const a=investmentAmounts(item);acc.cost+=a.cost;acc.value+=a.value;return acc;},{cost:0,value:0});
   const profit=total.value-total.cost;
-  // Estimated total assets currently includes stock holdings only. Cash and marketplace inventory
+  // Estimated total assets includes current stock and option values. Sold options are
+  // represented as negative values by investmentAmounts; cash and marketplace inventory
   // remain uncounted until those tracking features are available.
-  const stockMarketValue=investmentHoldings.reduce(function(sum,item){
-    if(item.asset_type!=="stock") return sum;
-    const quantity=Number(item.quantity);
-    const currentPrice=Number(item.current_price);
-    if(!Number.isFinite(quantity)||!Number.isFinite(currentPrice)) return sum;
-    return sum+(quantity*currentPrice);
+  const estimatedInvestmentValue=investmentHoldings.reduce(function(sum,item){
+    const value=investmentAmounts(item).value;
+    return Number.isFinite(value)?sum+value:sum;
   },0);
   const overviewAssets=document.querySelector("#overview-total-assets");
-  if(overviewAssets) overviewAssets.textContent=financeMoney(stockMarketValue);
+  if(overviewAssets) overviewAssets.textContent=financeMoney(estimatedInvestmentValue);
   document.querySelector("#investment-cost-basis").textContent=financeMoney(total.cost);
   document.querySelector("#investment-market-value").textContent=financeMoney(total.value);
   const profitEl=document.querySelector("#investment-unrealized");
