@@ -191,7 +191,213 @@
     .today-task-meta{font-size:10px;color:#8493a0;white-space:nowrap}
     .today-task-empty{padding:13px 4px;color:#8997a2;font-size:11px}
     @media(max-width:650px){.portal-dashboard-head{align-items:flex-start}.portal-dashboard-head .portal-button{padding:11px 13px}.today-todo-heading{flex-wrap:wrap}}
+    .today-task-link{width:100%;font-family:inherit}
+    .today-in-progress .today-task-link{background:#f2f7fb;border-left:3px solid #3979a8;padding-left:10px}
+    .task-detail-actions{justify-content:flex-start;flex-wrap:wrap}
+    .task-detail-actions #task-detail-delete{margin-right:auto;color:#a64d3c}
+    #task-detail-description:empty{display:none}
+    #task-detail-meta{margin-top:15px;line-height:1.8}
 
+
+
+    .investment-section{margin-top:30px;padding-top:24px;border-top:1px solid #e8eef2}
+    .investment-section .finance-subheading{margin-top:20px}
+    .investment-table{min-width:1040px}
+    .investment-table td{white-space:nowrap}
+    .investment-holding-name{font-weight:700;color:#20364a}
+    .investment-owner-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+    .investment-owner-card{padding:15px;border:1px solid #e3eaf0;background:#fbfcfd}
+    .investment-owner-card strong{display:block;font:700 14px Manrope;color:#20364a;margin-bottom:7px}
+    .investment-owner-card span{font-size:10px;color:#748493}
+    .investment-positive{color:#26734d!important;font-weight:700}
+    .investment-negative{color:#a64d3c!important;font-weight:700}
+    .investment-type-pill{display:inline-block;padding:4px 7px;background:#eef3f7;color:#557087;font-size:9px;font-weight:700;text-transform:uppercase}
+    .investment-actions{display:flex;gap:7px;align-items:center}
+    .investment-actions button{border:1px solid #e2e8ed;background:#fff;color:#526577;padding:6px 8px;font:600 10px "DM Sans",sans-serif;cursor:pointer}
+    .investment-actions button:hover{border-color:#3979a8;color:#3979a8}
+    .investment-option-fields{display:contents}
+    @media(max-width:650px){.investment-owner-summary{grid-template-columns:1fr}}
+
+
+    /* Dashboard visual refresh — presentation only; existing IDs and interactions remain unchanged. */
+    body{background:radial-gradient(ellipse at 12% 0%,#e5eef5 0,transparent 34%),#f1f5f8}
+    .portal-wrap{width:min(1120px,calc(100% - 40px));margin:34px auto 56px}
+    #dashboard-panel{padding:clamp(20px,3.4vw,38px);border-color:#dce6ed;box-shadow:0 24px 70px rgba(16,36,58,.09)}
+    .portal-brand .brand-mark{border-radius:11px;box-shadow:0 6px 16px rgba(16,36,58,.18)}
+    .portal-brand .brand-name{letter-spacing:-.02em}
+    .portal-dashboard-head{position:relative;overflow:hidden;padding:26px 28px;margin:-4px -4px 25px;border:0;border-radius:16px;background:linear-gradient(118deg,#10243a 0%,#173d5b 68%,#245d84 100%);box-shadow:0 14px 32px rgba(16,36,58,.15)}
+    .portal-dashboard-head:after{content:"";position:absolute;width:250px;height:250px;right:-55px;top:-150px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none}
+    .portal-dashboard-head>div,.portal-dashboard-head>button{position:relative;z-index:1}
+    .portal-dashboard-head .portal-kicker{color:#9bc5e0}
+    .portal-dashboard-head h1{color:#fff}
+    .portal-dashboard-head .portal-owner{color:#c3d3df}
+    .portal-dashboard-head #sign-out{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px}
+    .portal-dashboard-head #sign-out:hover{background:rgba(255,255,255,.2)}
+    .overview-section{padding:26px 28px;border-radius:15px;border-color:#e1e9ef;box-shadow:0 8px 24px rgba(16,36,58,.035)}
+    .overview-heading h2{font-size:27px}
+    .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+    .overview-card{position:relative;min-height:112px;padding:17px 18px;border-radius:11px;background:linear-gradient(145deg,#fbfcfd,#f2f6f9);border-color:#e3ebf0;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .overview-card[data-nav-section]:hover{transform:translateY(-3px);border-color:#9bbbd0;box-shadow:0 9px 22px rgba(16,36,58,.08)}
+    .overview-card span{font-size:9px;letter-spacing:.09em}
+    .overview-card strong{font-size:clamp(19px,2vw,24px);margin-top:12px}
+    .overview-card small{font-size:10px;line-height:1.5}
+    .overview-card:first-child{grid-column:span 2;min-height:132px;display:flex;flex-direction:column;justify-content:center;padding:22px 25px;overflow:hidden;border:0;background:linear-gradient(120deg,#12304a,#1d5277);box-shadow:0 10px 24px rgba(16,48,74,.16)}
+    .overview-card:first-child:after{content:"";position:absolute;width:190px;height:190px;right:-35px;bottom:-125px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 45px rgba(255,255,255,.03);pointer-events:none}
+    .overview-card:first-child span,.overview-card:first-child small{position:relative;z-index:1;color:#c3d8e7}
+    .overview-card:first-child strong{position:relative;z-index:1;color:#fff;font-size:clamp(27px,3vw,35px);margin-top:8px}
+    .today-todo{margin-top:26px;padding-top:23px}
+    .today-todo-heading h3{font-size:20px}
+    .today-task-link{padding:13px 9px;border-radius:7px}
+    .today-task-link:hover{background:#f5f8fa}
+    .dashboard-tab{border-radius:11px;overflow:hidden;border-color:#e1e9ef;box-shadow:0 5px 16px rgba(16,36,58,.025)}
+    .dashboard-tab>summary{padding:20px 22px;transition:background .15s ease}
+    .dashboard-tab>summary:hover{background:#f8fafc}
+    .dashboard-tab>summary span{font-size:16px}
+    .dashboard-tab[open]>summary{background:#f8fafc}
+    .finance-section,.tasks-section{border-radius:0}
+    .finance-section{margin-top:0}
+    .finance-metric,.task-stats>div{border-radius:8px}
+    .finance-button,.portal-button,.task-cancel{border-radius:7px;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+    .finance-button:hover,.portal-button:hover,.task-cancel:hover{transform:translateY(-1px)}
+    .finance-table-wrap{border-radius:8px}
+    .owner-capital-card{border-radius:8px}
+    .task-row{padding:17px 8px;border-radius:7px}
+    .task-row:hover{background:#f8fafc}
+    :focus-visible{outline:3px solid rgba(57,121,168,.45);outline-offset:3px}
+    @media(max-width:760px){
+      .portal-wrap{width:min(100% - 28px,1120px);margin:22px auto 40px}
+      #dashboard-panel{padding:18px}
+      .portal-dashboard-head{padding:23px 20px;margin:0 0 20px}
+      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .overview-card:first-child{grid-column:span 2}
+    }
+    @media(max-width:480px){
+      .portal-dashboard-head{gap:14px}
+      .overview-section{padding:19px 15px}
+      .overview-grid{gap:9px}
+      .overview-card{min-height:104px;padding:13px 12px}
+      .overview-card:first-child{min-height:120px;padding:18px}
+      .overview-card:first-child strong{font-size:27px}
+      .overview-card strong{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+      .overview-card small{font-size:9px}
+    }
+
+  
+
+    /* Carry the Overview's softer card language through the remaining dashboard. */
+    .tasks-section,.finance-section{border-color:#e1e9ef;background:#fff;box-shadow:0 8px 24px rgba(16,36,58,.035)}
+    .tasks-heading,.finance-heading{margin-bottom:18px}
+    .finance-heading+.finance-subheading{margin-top:0}
+    .task-stats>div{border-radius:9px;background:linear-gradient(145deg,#fbfcfd,#f2f6f9);border-color:#e3ebf0}
+    .task-toolbar{border-color:#e4ebf0}
+    .task-filter.is-active{border-radius:7px}
+    .task-row{border-radius:8px;transition:background .15s ease}
+    .task-row:hover{background:#f7fafc}
+    .task-tag{border-radius:5px}
+    .task-row-actions button,.finance-delete,.investment-actions button{border-radius:6px}
+    .finance-metric{border-radius:9px;background:linear-gradient(145deg,#fbfcfd,#f2f6f9);border-color:#e3ebf0}
+    .finance-subheading{padding-bottom:10px;border-bottom:1px solid #e8eef2}
+    .finance-table-wrap{box-shadow:0 3px 12px rgba(16,36,58,.025)}
+    .finance-table th{background:#f1f5f8}
+    .finance-table tbody tr:hover td{background:#f9fbfc}
+    .owner-capital-card,.investment-owner-card{border-radius:9px;background:#fbfcfd;border-color:#e3ebf0}
+    .task-modal-card,.finance-modal-card{border-radius:14px}
+    .task-modal,.finance-modal{backdrop-filter:blur(5px)}
+    .task-field input:focus,.task-field select:focus,.task-field textarea:focus,
+    .finance-field input:focus,.finance-field select:focus,.finance-field textarea:focus,
+    .portal-field input:focus{border-color:#6b9fbe;box-shadow:0 0 0 3px rgba(57,121,168,.12)}
+
+    /* Automatic system appearance and coordinated dashboard styling. */
+    :root{color-scheme:light dark}
+    @media(prefers-color-scheme:dark){
+      body{background:radial-gradient(ellipse at 12% 0%,#1a3042 0,transparent 36%),#0b1520;color:#e7eef5}
+      .portal-card,#dashboard-panel,.overview-section,.dashboard-tab,.tasks-section,.finance-section{background:#122131;border-color:#2b4052;color:#e7eef5}
+      .portal-card{box-shadow:0 24px 70px rgba(0,0,0,.24)}
+      .portal-copy,.portal-owner,.portal-message,.portal-note,.task-footnote,.finance-note{color:#a5b5c3}
+      .portal-card h1,.portal-dashboard-head h1{color:#f4f7fa}
+      .portal-account{border-color:#2b4052}
+      .portal-account h2,.tasks-heading h2,.finance-heading h2,.overview-heading h2,.task-title-line,.finance-subheading h3,.task-modal-heading h2,.finance-modal-head h3{color:#e7eef5}
+      .portal-field label,.task-field label,.task-schedule-label,.finance-field label{color:#c8d4de}
+      .portal-field input,.task-field select,.task-field input,.task-field textarea,#task-assignee-filter,.finance-field input,.finance-field select,.finance-field textarea{background:#0d1a27;border-color:#354b5e;color:#edf3f7}
+      .portal-field input::placeholder,.task-field input::placeholder,.task-field textarea::placeholder,.finance-field input::placeholder,.finance-field textarea::placeholder{color:#8295a5}
+      .portal-button,.finance-button.primary{background:#3979a8;border-color:#3979a8;color:#fff}
+      .portal-button:hover,.finance-button.primary:hover{background:#4b91c1}
+      .portal-link-button,.portal-back,.today-view-all{color:#91c7ec}
+      .portal-menu>summary{background:#172a3b;border-color:#354b5e}
+      .portal-menu>summary span{background:#dbe6ee}
+      .portal-menu-panel{background:#142638;border-color:#354b5e;box-shadow:0 12px 30px #0006}
+      .portal-menu-panel a,.portal-menu-panel button{color:#d4dfe7}
+      .portal-menu-panel a:hover,.portal-menu-panel button:hover{background:#20384d;color:#a8d4f1}
+      .overview-card{background:linear-gradient(145deg,#1a2e40,#172838);border-color:#304658}
+      .overview-card span,.overview-card small{color:#a5b7c5}
+      .overview-card strong{color:#f2f6f9}
+      .overview-card:first-child{background:linear-gradient(120deg,#12304a,#1d5277)}
+      .today-todo{border-color:#2b4052}
+      .today-task-link{color:#e3edf4;border-color:#2b4052}
+      .today-task-link:hover{background:#1a3042}
+      .today-task-meta,.today-task-empty,.today-undated-heading{color:#9fb0be}
+      .dashboard-tab>summary{background:#142638}
+      .dashboard-tab>summary:hover,.dashboard-tab[open]>summary{background:#1a3042}
+      .dashboard-tab>summary span{color:#edf3f7}
+      .dashboard-tab>summary small{color:#9fb0be}
+      .dashboard-tab>summary:after{color:#91c7ec}
+      .finance-metric,.task-stats>div{background:#192d3e;border-color:#304658}
+      .finance-metric span,.finance-metric small,.task-stats span{color:#9fb0be}
+      .finance-metric strong,.task-stats strong{color:#edf3f7}
+      .finance-table-wrap{border-color:#304658}
+      .finance-table th{background:#1b3042;color:#a8bac8}
+      .finance-table td{border-color:#2a4051;color:#c6d2dc}
+      .finance-empty{color:#9fb0be}
+      .finance-button,.finance-delete,.task-row-actions button,.investment-actions button{background:#172a3b;border-color:#354b5e;color:#cbd7e0}
+      .finance-button:hover,.finance-delete:hover,.task-row-actions button:hover,.investment-actions button:hover{border-color:#6ba5cc;color:#a8d4f1}
+      .owner-capital-card,.investment-owner-card{background:#172a3b;border-color:#304658}
+      .owner-capital-card h4,.owner-capital-values strong,.investment-owner-card strong,.investment-holding-name{color:#e5edf3}
+      .owner-capital-values span,.investment-owner-card span{color:#9fb0be}
+      .task-toolbar{border-color:#304658}
+      .task-filter{color:#a5b5c3}
+      .task-filter.is-active{background:#203f57;border-color:#365b76;color:#b9ddf4}
+      .task-row{border-color:#2b4052}
+      .task-row:hover{background:#182d3f}
+      .task-title{color:#e6eef4}
+      .task-description,.task-meta{color:#a5b5c3}
+      .task-tag{background:#263a4b;color:#b9c8d3}
+      .task-tag.high{background:#512f2e;color:#ffc0b2}
+      .task-tag.low,.task-tag.completed{background:#203d34;color:#a9d7bc}
+      .task-tag.todo{background:#263a4b;color:#b9c8d3}
+      .task-tag.in_progress{background:#1d3d56;color:#a8d4f1}
+      .task-row-actions button{background:#172a3b}
+      .task-empty{color:#a5b5c3}
+      .task-modal-card,.finance-modal-card{background:#142638;color:#e7eef5;border:1px solid #354b5e}
+      .task-close,.finance-close{color:#b2c1cc}
+      .task-schedule-label{border-color:#304658}
+      .task-schedule-label small{color:#9fb0be}
+      .task-cancel{background:#1a3042;border-color:#40566a;color:#d3dee6}
+      .task-modal,.finance-modal{background:rgba(2,9,15,.78)}
+      .investment-section{border-color:#304658}
+      .investment-type-pill{background:#263e50;color:#b9d5e7}
+      .portal-dashboard-head{background:linear-gradient(118deg,#0b1c2b 0%,#143a57 68%,#1d5277 100%)}
+      .portal-dashboard-head .portal-owner{color:#c3d3df}
+      .portal-dashboard-head #sign-out{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+      .dashboard-bottom{border-color:#304658}
+      .finance-amount.income,.finance-amount.deposit,.investment-positive{color:#83d6a7!important}
+      .finance-amount.expense,.finance-amount.withdrawal,.investment-negative{color:#ff9d91!important}
+      :focus-visible{outline-color:rgba(120,190,235,.7)}
+    }
+
+    /* Keep the expanded Financials panel aligned with the Tasks panel on desktop. */
+    .dashboard-tab>#finance-section,
+    .dashboard-tab>#tasks-section{
+      box-sizing:border-box;
+      display:block;
+      width:100%;
+      max-width:100%;
+      margin:0;
+      padding:30px;
+    }
+    @media(max-width:650px){
+      .dashboard-tab>#finance-section,
+      .dashboard-tab>#tasks-section{padding:20px 16px}
+    }
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
@@ -242,6 +448,7 @@
       <section class="overview-section" id="overview-section">
         <div class="overview-heading"><p class="portal-kicker">At A Glance</p><h2>Business Overview</h2><p class="portal-copy">A quick look at the numbers and work that need your attention.</p></div>
         <div class="overview-grid">
+          <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Estimated Total Assets</span><strong id="overview-total-assets">$0.00</strong><small>Stocks and options included · cash and inventory coming soon</small></article>
           <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Operating Business Net</span><strong id="overview-business-net">$0.00</strong><small>Income minus expenses</small></article>
           <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Flipping &amp; Reselling Net</span><strong id="overview-flipping-net">$0.00</strong><small>Sales minus costs</small></article>
           <article class="overview-card" data-nav-section="financials" role="button" tabindex="0"><span>Owner Capital Net In</span><strong id="overview-owner-capital">$0.00</strong><small>Deposits minus withdrawals</small></article>
@@ -249,6 +456,9 @@
         </div>
         <section class="today-todo" id="today-todo-section">
           <div class="today-todo-heading"><div><p class="portal-kicker">Your Next Steps</p><h3>Today’s To-Do</h3><p class="portal-copy">Tasks assigned to you or left unassigned.</p></div><button type="button" class="today-view-all" id="today-view-all">View All Tasks →</button></div>
+          <h4 class="today-undated-heading">In Progress</h4>
+          <div id="today-in-progress-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
+          <h4 class="today-undated-heading">Assigned To Me</h4>
           <div id="today-due-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
           <h4 class="today-undated-heading">No Due Date</h4>
           <div id="today-undated-tasks" class="today-task-list"><p class="today-task-empty">Loading tasks…</p></div>
@@ -279,6 +489,21 @@
         <div class="owner-capital-grid" id="owner-capital-summary"><div class="owner-capital-card">Loading owner balances…</div></div>
         <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Owner</th><th>Type</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody id="owner-capital-rows"><tr><td colspan="6" class="finance-empty">Loading owner entries…</td></tr></tbody></table></div>
         <p class="finance-note">Important: owner deposits and withdrawals are tracked separately from business income and expenses. Deposits do not count as revenue, and withdrawals do not count as operating expenses. Entries are shared between Ben and Dane.</p>
+
+        <div class="investment-section" id="investment-section">
+          <div class="finance-heading">
+            <div><p class="portal-kicker">Investment Tracking</p><h2>Stock &amp; Options Ownership</h2><p class="portal-copy">Track all stocks and options in one combined portfolio. Prices are entered and updated manually.</p></div>
+            <div class="finance-actions"><button class="finance-button primary" id="add-investment" type="button">+ Add Holding</button></div>
+          </div>
+          <div class="finance-metrics">
+            <div class="finance-metric"><span>Total Cost Basis</span><strong id="investment-cost-basis">$0.00</strong><small>Original purchase cost</small></div>
+            <div class="finance-metric"><span>Current Market Value</span><strong id="investment-market-value">$0.00</strong><small>Based on entered prices</small></div>
+            <div class="finance-metric"><span>Unrealized Profit / Loss</span><strong id="investment-unrealized">$0.00</strong><small>Market value minus cost basis</small></div>
+          </div>
+          <div class="finance-subheading"><h3>All Holdings</h3></div>
+          <div class="finance-table-wrap"><table class="finance-table investment-table"><thead><tr><th>Holding</th><th>Type</th><th>Quantity</th><th>Cost / Share Or Contract</th><th>Current / Share Or Contract</th><th>Cost Basis</th><th>Market Value</th><th>Unrealized P/L</th><th></th></tr></thead><tbody id="investment-holding-rows"><tr><td colspan="9" class="finance-empty">Loading holdings…</td></tr></tbody></table></div>
+          <p class="finance-note">Stock values use shares × share price. Options use contracts × premium per contract. Values are estimates based on manually entered prices; this section does not execute trades or connect to a brokerage.</p>
+        </div>
       </section></details>
       <section class="finance-modal portal-hidden" id="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
         <form class="finance-modal-card" id="activity-form">
@@ -310,6 +535,26 @@
           <div class="finance-modal-actions"><button class="task-cancel" id="capital-cancel" type="button">Cancel</button><button class="portal-button" id="capital-save" type="submit">Save Owner Entry</button></div>
         </form>
       </section>
+
+      <section class="finance-modal portal-hidden" id="investment-modal" role="dialog" aria-modal="true" aria-labelledby="investment-modal-title">
+        <form class="finance-modal-card" id="investment-form">
+          <div class="finance-modal-head"><div><p class="portal-kicker">Portfolio Holding</p><h3 id="investment-modal-title">Add Holding</h3></div><button class="finance-close" id="investment-close" type="button" aria-label="Close">×</button></div>
+          <div class="finance-form-grid">
+            <div class="finance-field"><label for="investment-asset-type">Asset Type</label><select id="investment-asset-type"><option value="stock">Stock</option><option value="option">Option</option></select></div>
+            <div class="finance-field"><label for="investment-symbol">Ticker Symbol</label><input id="investment-symbol" maxlength="12" required placeholder="e.g. AAPL"></div>
+            <div class="finance-field"><label for="investment-quantity" id="investment-quantity-label">Number Of Shares</label><input id="investment-quantity" type="number" min="0.000001" step="0.000001" required placeholder="0"></div>
+            <div class="finance-field"><label for="investment-average-cost" id="investment-average-cost-label">Average Cost Per Share ($)</label><input id="investment-average-cost" type="number" min="0" step="0.000001" required placeholder="0.00"></div>
+            <div class="finance-field"><label for="investment-current-price" id="investment-current-price-label">Current Share Price ($)</label><input id="investment-current-price" type="number" min="0" step="0.000001" required placeholder="0.00"></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-option-type">Call / Put</label><select id="investment-option-type"><option value="call">Call</option><option value="put">Put</option></select></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-option-position">Position</label><select id="investment-option-position"><option value="buy">Buy</option><option value="sold">Sold</option></select></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-strike">Strike Price ($)</label><input id="investment-strike" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="finance-field investment-option-only portal-hidden"><label for="investment-expiration">Expiration Date</label><input id="investment-expiration" type="date"></div>
+          </div>
+          <p class="finance-message" id="investment-message" role="status"></p>
+          <div class="finance-modal-actions"><button class="task-cancel" id="investment-cancel" type="button">Cancel</button><button class="portal-button" id="investment-save" type="submit">Save Holding</button></div>
+        </form>
+      </section>
+
       <details class="dashboard-tab" id="tasks-tab"><summary><span>To-Do’s &amp; Planning</span><small>Shared tasks, assignments, and schedules</small></summary>
       <section class="tasks-section" id="tasks-section">
         <div class="tasks-heading">
@@ -352,6 +597,19 @@
           <p class="task-form-message" id="task-form-message" role="status"></p>
           <div class="task-modal-actions"><button class="task-cancel" id="task-cancel" type="button">Cancel</button><button class="portal-button" id="task-save" type="submit">Save Task</button></div>
         </form>
+      </section>
+
+      <section class="task-modal portal-hidden" id="task-detail-modal" role="dialog" aria-modal="true" aria-labelledby="task-detail-title">
+        <div class="task-modal-card">
+          <div class="task-modal-heading"><div><p class="portal-kicker">Task Details</p><h2 id="task-detail-title">Task</h2></div><button class="task-close" id="task-detail-close" type="button" aria-label="Close">×</button></div>
+          <p id="task-detail-description" class="task-description"></p>
+          <div id="task-detail-meta" class="task-meta"></div>
+          <div class="task-modal-actions task-detail-actions">
+            <button class="task-cancel" id="task-detail-delete" type="button">Delete</button>
+            <button class="task-cancel" id="task-detail-edit" type="button">Edit</button>
+            <button class="portal-button" id="task-detail-primary" type="button">Promote To In-Progress</button>
+          </div>
+        </div>
       </section>
 
       <p class="portal-note">This workspace is accessible only to the two approved owner accounts. Do not share your sign-in credentials.</p>
