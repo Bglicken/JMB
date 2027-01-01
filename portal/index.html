@@ -275,6 +275,84 @@
       .overview-card small{font-size:9px}
     }
 
+  
+    /* Automatic system appearance and coordinated dashboard styling. */
+    :root{color-scheme:light dark}
+    @media(prefers-color-scheme:dark){
+      body{background:radial-gradient(ellipse at 12% 0%,#1a3042 0,transparent 36%),#0b1520;color:#e7eef5}
+      .portal-card,#dashboard-panel,.overview-section,.dashboard-tab,.tasks-section,.finance-section{background:#122131;border-color:#2b4052;color:#e7eef5}
+      .portal-card{box-shadow:0 24px 70px rgba(0,0,0,.24)}
+      .portal-copy,.portal-owner,.portal-message,.portal-note,.task-footnote,.finance-note{color:#a5b5c3}
+      .portal-card h1,.portal-dashboard-head h1{color:#f4f7fa}
+      .portal-account{border-color:#2b4052}
+      .portal-account h2,.tasks-heading h2,.finance-heading h2,.overview-heading h2,.task-title-line,.finance-subheading h3,.task-modal-heading h2,.finance-modal-head h3{color:#e7eef5}
+      .portal-field label,.task-field label,.task-schedule-label,.finance-field label{color:#c8d4de}
+      .portal-field input,.task-field select,.task-field input,.task-field textarea,#task-assignee-filter,.finance-field input,.finance-field select,.finance-field textarea{background:#0d1a27;border-color:#354b5e;color:#edf3f7}
+      .portal-field input::placeholder,.task-field input::placeholder,.task-field textarea::placeholder,.finance-field input::placeholder,.finance-field textarea::placeholder{color:#8295a5}
+      .portal-button,.finance-button.primary{background:#3979a8;border-color:#3979a8;color:#fff}
+      .portal-button:hover,.finance-button.primary:hover{background:#4b91c1}
+      .portal-link-button,.portal-back,.today-view-all{color:#91c7ec}
+      .portal-menu>summary{background:#172a3b;border-color:#354b5e}
+      .portal-menu>summary span{background:#dbe6ee}
+      .portal-menu-panel{background:#142638;border-color:#354b5e;box-shadow:0 12px 30px #0006}
+      .portal-menu-panel a,.portal-menu-panel button{color:#d4dfe7}
+      .portal-menu-panel a:hover,.portal-menu-panel button:hover{background:#20384d;color:#a8d4f1}
+      .overview-card{background:linear-gradient(145deg,#1a2e40,#172838);border-color:#304658}
+      .overview-card span,.overview-card small{color:#a5b7c5}
+      .overview-card strong{color:#f2f6f9}
+      .overview-card:first-child{background:linear-gradient(120deg,#12304a,#1d5277)}
+      .today-todo{border-color:#2b4052}
+      .today-task-link{color:#e3edf4;border-color:#2b4052}
+      .today-task-link:hover{background:#1a3042}
+      .today-task-meta,.today-task-empty,.today-undated-heading{color:#9fb0be}
+      .dashboard-tab>summary{background:#142638}
+      .dashboard-tab>summary:hover,.dashboard-tab[open]>summary{background:#1a3042}
+      .dashboard-tab>summary span{color:#edf3f7}
+      .dashboard-tab>summary small{color:#9fb0be}
+      .dashboard-tab>summary:after{color:#91c7ec}
+      .finance-metric,.task-stats>div{background:#192d3e;border-color:#304658}
+      .finance-metric span,.finance-metric small,.task-stats span{color:#9fb0be}
+      .finance-metric strong,.task-stats strong{color:#edf3f7}
+      .finance-table-wrap{border-color:#304658}
+      .finance-table th{background:#1b3042;color:#a8bac8}
+      .finance-table td{border-color:#2a4051;color:#c6d2dc}
+      .finance-empty{color:#9fb0be}
+      .finance-button,.finance-delete,.task-row-actions button,.investment-actions button{background:#172a3b;border-color:#354b5e;color:#cbd7e0}
+      .finance-button:hover,.finance-delete:hover,.task-row-actions button:hover,.investment-actions button:hover{border-color:#6ba5cc;color:#a8d4f1}
+      .owner-capital-card,.investment-owner-card{background:#172a3b;border-color:#304658}
+      .owner-capital-card h4,.owner-capital-values strong,.investment-owner-card strong,.investment-holding-name{color:#e5edf3}
+      .owner-capital-values span,.investment-owner-card span{color:#9fb0be}
+      .task-toolbar{border-color:#304658}
+      .task-filter{color:#a5b5c3}
+      .task-filter.is-active{background:#203f57;border-color:#365b76;color:#b9ddf4}
+      .task-row{border-color:#2b4052}
+      .task-row:hover{background:#182d3f}
+      .task-title{color:#e6eef4}
+      .task-description,.task-meta{color:#a5b5c3}
+      .task-tag{background:#263a4b;color:#b9c8d3}
+      .task-tag.high{background:#512f2e;color:#ffc0b2}
+      .task-tag.low,.task-tag.completed{background:#203d34;color:#a9d7bc}
+      .task-tag.todo{background:#263a4b;color:#b9c8d3}
+      .task-tag.in_progress{background:#1d3d56;color:#a8d4f1}
+      .task-row-actions button{background:#172a3b}
+      .task-empty{color:#a5b5c3}
+      .task-modal-card,.finance-modal-card{background:#142638;color:#e7eef5;border:1px solid #354b5e}
+      .task-close,.finance-close{color:#b2c1cc}
+      .task-schedule-label{border-color:#304658}
+      .task-schedule-label small{color:#9fb0be}
+      .task-cancel{background:#1a3042;border-color:#40566a;color:#d3dee6}
+      .task-modal,.finance-modal{background:rgba(2,9,15,.78)}
+      .investment-section{border-color:#304658}
+      .investment-type-pill{background:#263e50;color:#b9d5e7}
+      .portal-dashboard-head{background:linear-gradient(118deg,#0b1c2b 0%,#143a57 68%,#1d5277 100%)}
+      .portal-dashboard-head .portal-owner{color:#c3d3df}
+      .portal-dashboard-head #sign-out{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+      .dashboard-bottom{border-color:#304658}
+      .finance-amount.income,.finance-amount.deposit,.investment-positive{color:#83d6a7!important}
+      .finance-amount.expense,.finance-amount.withdrawal,.investment-negative{color:#ff9d91!important}
+      :focus-visible{outline-color:rgba(120,190,235,.7)}
+    }
+
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
