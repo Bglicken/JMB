@@ -228,7 +228,8 @@ function taskAssigneeName(id) {
 function renderTodayTodo() {
   const dueTarget=document.querySelector("#today-due-tasks");
   const undatedTarget=document.querySelector("#today-undated-tasks");
-  if(!dueTarget||!undatedTarget)return;
+  const progressTarget=document.querySelector("#today-in-progress-tasks");
+  if(!dueTarget||!undatedTarget||!progressTarget)return;
   const today=new Date();
   const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
   const dateKey=function(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");};
@@ -236,10 +237,13 @@ function renderTodayTodo() {
   const relevant=sharedTasks.filter(function(task){
     return task.status!=="completed"&&(!task.assignee_id||task.assignee_id===currentUserId);
   });
-  const due=relevant.filter(function(task){return task.due_date&&task.due_date>=todayKey&&task.due_date<=tomorrowKey;})
+  const todo=relevant.filter(function(task){return task.status==="todo";});
+  const due=todo.filter(function(task){return task.due_date&&task.due_date>=todayKey&&task.due_date<=tomorrowKey;})
     .sort(function(a,b){return a.due_date.localeCompare(b.due_date)||(a.starts_at||"").localeCompare(b.starts_at||"");});
-  const undated=relevant.filter(function(task){return !task.due_date;})
+  const undated=todo.filter(function(task){return !task.due_date;})
     .sort(function(a,b){return (a.starts_at||"9999").localeCompare(b.starts_at||"9999");});
+  const inProgress=relevant.filter(function(task){return task.status==="in_progress";})
+    .sort(function(a,b){return (b.updated_at||b.created_at||"").localeCompare(a.updated_at||a.created_at||"");});
   const render=function(items,target,emptyText){
     if(!items.length){target.innerHTML='<p class="today-task-empty">'+emptyText+'</p>';return;}
     target.innerHTML=items.map(function(task){
@@ -248,7 +252,8 @@ function renderTodayTodo() {
       return '<button type="button" class="today-task-link" data-open-task="'+escapeTaskText(task.id)+'"><span class="today-task-name">'+escapeTaskText(task.title)+'</span><span class="today-task-meta">'+escapeTaskText(dueLabel)+' · '+escapeTaskText(assignee)+'</span></button>';
     }).join("");
   };
-  render(due,dueTarget,"No tasks due today or tomorrow.");
+  render(inProgress,progressTarget,"No tasks in progress.");
+  render(due,dueTarget,"No tasks assigned to you and due today or tomorrow.");
   render(undated,undatedTarget,"No open tasks without a due date.");
 }
 
@@ -385,9 +390,59 @@ function navigateToTasks(taskId) {
     document.querySelector("#tasks-section")?.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
+let selectedOverviewTaskId=null;
+function openOverviewTask(task) {
+  if(!task)return;
+  selectedOverviewTaskId=task.id;
+  const modal=document.querySelector("#task-detail-modal");
+  document.querySelector("#task-detail-title").textContent=task.title;
+  document.querySelector("#task-detail-description").textContent=task.description||"No additional details.";
+  const due=task.due_date?"Due "+formatTaskDate(task.due_date):"No due date";
+  const status=task.status==="in_progress"?"In Progress":"To Do";
+  document.querySelector("#task-detail-meta").innerHTML=
+    '<span>Assigned: '+escapeTaskText(taskAssigneeName(task.assignee_id))+'</span><span>'+escapeTaskText(due)+'</span><span>Status: '+status+'</span><span>Priority: '+escapeTaskText(task.priority||"normal")+'</span>';
+  const primary=document.querySelector("#task-detail-primary");
+  primary.textContent=task.status==="in_progress"?"Mark Complete":"Promote To In-Progress";
+  modal.classList.remove("portal-hidden");
+}
+function closeOverviewTask() {
+  document.querySelector("#task-detail-modal").classList.add("portal-hidden");
+  selectedOverviewTaskId=null;
+}
+async function updateOverviewTaskStatus(status) {
+  const task=sharedTasks.find(function(item){return item.id===selectedOverviewTaskId;});
+  if(!task)return;
+  const result=await supabase.from("tasks").update({status:status}).eq("id",task.id);
+  if(result.error){window.alert("Unable to update this task. Please try again.");return;}
+  closeOverviewTask();
+  await loadTasks();
+}
 document.querySelector("#today-todo-section")?.addEventListener("click",function(event){
   const taskLink=event.target.closest("[data-open-task]");
-  if(taskLink)navigateToTasks(taskLink.dataset.openTask);
+  if(taskLink){
+    const task=sharedTasks.find(function(item){return item.id===taskLink.dataset.openTask;});
+    openOverviewTask(task);
+  }
+});
+document.querySelector("#task-detail-close")?.addEventListener("click",closeOverviewTask);
+document.querySelector("#task-detail-modal")?.addEventListener("click",function(event){if(event.target===this)closeOverviewTask();});
+document.querySelector("#task-detail-edit")?.addEventListener("click",function(){
+  const task=sharedTasks.find(function(item){return item.id===selectedOverviewTaskId;});
+  if(task){closeOverviewTask();openTaskModal(task);}
+});
+document.querySelector("#task-detail-delete")?.addEventListener("click",async function(){
+  const task=sharedTasks.find(function(item){return item.id===selectedOverviewTaskId;});
+  if(!task)return;
+  if(window.confirm('Delete "'+task.title+'"?')){
+    const result=await supabase.from("tasks").delete().eq("id",task.id);
+    if(result.error){window.alert("Unable to delete this task. Please try again.");return;}
+    closeOverviewTask();
+    await loadTasks();
+  }
+});
+document.querySelector("#task-detail-primary")?.addEventListener("click",function(){
+  const task=sharedTasks.find(function(item){return item.id===selectedOverviewTaskId;});
+  if(task)updateOverviewTaskStatus(task.status==="in_progress"?"completed":"in_progress");
 });
 document.querySelector("#today-view-all")?.addEventListener("click",function(){navigateToTasks(null);});
 document.querySelectorAll("[data-nav-section]").forEach(function(card){
