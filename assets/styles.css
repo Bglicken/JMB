@@ -235,3 +235,21 @@ h1,h2{font-family:var(--serif);letter-spacing:-.065em;font-weight:650}h1{font-si
   :root[data-theme="system"] .theme-toggle{color:#c0cbd4}
   :root[data-theme="system"] .theme-toggle:hover,:root[data-theme="system"] .theme-toggle[aria-expanded="true"]{background:#203344;border-color:#3a4b5a;color:#fff}
 }
+
+
+/* The theme choices smoothly take the bulb's place and collapse back into it. */
+.theme-control{width:36px;height:36px;display:grid;place-items:center}
+.theme-control .theme-toggle,.theme-control .theme-switcher{grid-area:1/1}
+.theme-control .theme-switcher{position:absolute;top:50%;right:0;z-index:20;margin:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-50%) scaleX(.82);transform-origin:right center;transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s}
+.theme-control .theme-switcher[hidden]{display:inline-flex}
+.theme-control.is-open .theme-switcher{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) scaleX(1);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s}
+.theme-control.is-open .theme-toggle{opacity:0;transform:scale(.72);pointer-events:none;transition:opacity .14s ease,transform .2s ease}
+.theme-control .theme-toggle{transition:opacity .16s ease,transform .22s ease,background .18s ease,color .18s ease,border-color .18s ease}
+@media(max-width:800px){
+  .theme-control{align-self:flex-start}
+  .theme-control .theme-switcher{top:50%;right:0;left:auto;transform:translateY(-50%) scaleX(.82)}
+  .theme-control.is-open .theme-switcher{transform:translateY(-50%) scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .theme-control .theme-toggle,.theme-control .theme-switcher{transition:none!important}
+}
