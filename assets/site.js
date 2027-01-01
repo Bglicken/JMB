@@ -52,25 +52,37 @@ themeButtons.forEach((button) => {
 applySiteTheme(initialTheme);
 
 
-// Open and close the compact appearance menu from its single lightbulb button.
+// The theme selector expands from the bulb's exact position and collapses on any outside interaction.
+const themeControl = document.querySelector(".theme-control");
 const themeToggle = document.querySelector(".theme-toggle");
 const themeMenu = document.querySelector("#theme-menu");
-if (themeToggle && themeMenu) {
+if (themeControl && themeToggle && themeMenu) {
   const setThemeMenuOpen = (open) => {
-    themeMenu.hidden = !open;
+    themeControl.classList.toggle("is-open", open);
     themeToggle.setAttribute("aria-expanded", String(open));
+    themeMenu.setAttribute("aria-hidden", String(!open));
+    themeMenu.inert = !open;
   };
-  themeToggle.addEventListener("click", () => {
-    setThemeMenuOpen(themeMenu.hidden);
+
+  themeToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setThemeMenuOpen(!themeControl.classList.contains("is-open"));
   });
+
   themeMenu.querySelectorAll("[data-theme-choice]").forEach((button) => {
     button.addEventListener("click", () => setThemeMenuOpen(false));
   });
+
   document.addEventListener("click", (event) => {
-    if (!event.target.closest(".theme-control")) setThemeMenuOpen(false);
+    if (!themeControl.contains(event.target)) setThemeMenuOpen(false);
   });
+
+  document.addEventListener("focusin", (event) => {
+    if (!themeControl.contains(event.target)) setThemeMenuOpen(false);
+  });
+
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !themeMenu.hidden) {
+    if (event.key === "Escape" && themeControl.classList.contains("is-open")) {
       setThemeMenuOpen(false);
       themeToggle.focus();
     }
