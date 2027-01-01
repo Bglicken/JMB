@@ -211,6 +211,70 @@
     .investment-option-fields{display:contents}
     @media(max-width:650px){.investment-owner-summary{grid-template-columns:1fr}}
 
+
+    /* Dashboard visual refresh — presentation only; existing IDs and interactions remain unchanged. */
+    body{background:radial-gradient(ellipse at 12% 0%,#e5eef5 0,transparent 34%),#f1f5f8}
+    .portal-wrap{width:min(1120px,calc(100% - 40px));margin:34px auto 56px}
+    #dashboard-panel{padding:clamp(20px,3.4vw,38px);border-color:#dce6ed;box-shadow:0 24px 70px rgba(16,36,58,.09)}
+    .portal-brand .brand-mark{border-radius:11px;box-shadow:0 6px 16px rgba(16,36,58,.18)}
+    .portal-brand .brand-name{letter-spacing:-.02em}
+    .portal-dashboard-head{position:relative;overflow:hidden;padding:26px 28px;margin:-4px -4px 25px;border:0;border-radius:16px;background:linear-gradient(118deg,#10243a 0%,#173d5b 68%,#245d84 100%);box-shadow:0 14px 32px rgba(16,36,58,.15)}
+    .portal-dashboard-head:after{content:"";position:absolute;width:250px;height:250px;right:-55px;top:-150px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none}
+    .portal-dashboard-head>div,.portal-dashboard-head>button{position:relative;z-index:1}
+    .portal-dashboard-head .portal-kicker{color:#9bc5e0}
+    .portal-dashboard-head h1{color:#fff}
+    .portal-dashboard-head .portal-owner{color:#c3d3df}
+    .portal-dashboard-head #sign-out{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px}
+    .portal-dashboard-head #sign-out:hover{background:rgba(255,255,255,.2)}
+    .overview-section{padding:26px 28px;border-radius:15px;border-color:#e1e9ef;box-shadow:0 8px 24px rgba(16,36,58,.035)}
+    .overview-heading h2{font-size:27px}
+    .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+    .overview-card{position:relative;min-height:112px;padding:17px 18px;border-radius:11px;background:linear-gradient(145deg,#fbfcfd,#f2f6f9);border-color:#e3ebf0;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .overview-card[data-nav-section]:hover{transform:translateY(-3px);border-color:#9bbbd0;box-shadow:0 9px 22px rgba(16,36,58,.08)}
+    .overview-card span{font-size:9px;letter-spacing:.09em}
+    .overview-card strong{font-size:clamp(19px,2vw,24px);margin-top:12px}
+    .overview-card small{font-size:10px;line-height:1.5}
+    .overview-card:first-child{grid-column:span 2;min-height:132px;display:flex;flex-direction:column;justify-content:center;padding:22px 25px;overflow:hidden;border:0;background:linear-gradient(120deg,#12304a,#1d5277);box-shadow:0 10px 24px rgba(16,48,74,.16)}
+    .overview-card:first-child:after{content:"";position:absolute;width:190px;height:190px;right:-35px;bottom:-125px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 45px rgba(255,255,255,.03);pointer-events:none}
+    .overview-card:first-child span,.overview-card:first-child small{position:relative;z-index:1;color:#c3d8e7}
+    .overview-card:first-child strong{position:relative;z-index:1;color:#fff;font-size:clamp(27px,3vw,35px);margin-top:8px}
+    .today-todo{margin-top:26px;padding-top:23px}
+    .today-todo-heading h3{font-size:20px}
+    .today-task-link{padding:13px 9px;border-radius:7px}
+    .today-task-link:hover{background:#f5f8fa}
+    .dashboard-tab{border-radius:11px;overflow:hidden;border-color:#e1e9ef;box-shadow:0 5px 16px rgba(16,36,58,.025)}
+    .dashboard-tab>summary{padding:20px 22px;transition:background .15s ease}
+    .dashboard-tab>summary:hover{background:#f8fafc}
+    .dashboard-tab>summary span{font-size:16px}
+    .dashboard-tab[open]>summary{background:#f8fafc}
+    .finance-section,.tasks-section{border-radius:0}
+    .finance-section{margin-top:0}
+    .finance-metric,.task-stats>div{border-radius:8px}
+    .finance-button,.portal-button,.task-cancel{border-radius:7px;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+    .finance-button:hover,.portal-button:hover,.task-cancel:hover{transform:translateY(-1px)}
+    .finance-table-wrap{border-radius:8px}
+    .owner-capital-card{border-radius:8px}
+    .task-row{padding:17px 8px;border-radius:7px}
+    .task-row:hover{background:#f8fafc}
+    :focus-visible{outline:3px solid rgba(57,121,168,.45);outline-offset:3px}
+    @media(max-width:760px){
+      .portal-wrap{width:min(100% - 28px,1120px);margin:22px auto 40px}
+      #dashboard-panel{padding:18px}
+      .portal-dashboard-head{padding:23px 20px;margin:0 0 20px}
+      .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .overview-card:first-child{grid-column:span 2}
+    }
+    @media(max-width:480px){
+      .portal-dashboard-head{gap:14px}
+      .overview-section{padding:19px 15px}
+      .overview-grid{gap:9px}
+      .overview-card{min-height:104px;padding:13px 12px}
+      .overview-card:first-child{min-height:120px;padding:18px}
+      .overview-card:first-child strong{font-size:27px}
+      .overview-card strong{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+      .overview-card small{font-size:9px}
+    }
+
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
