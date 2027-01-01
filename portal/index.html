@@ -377,6 +377,21 @@
       :focus-visible{outline-color:rgba(120,190,235,.7)}
     }
 
+    /* Keep the expanded Financials panel aligned with the Tasks panel on desktop. */
+    .dashboard-tab>#finance-section,
+    .dashboard-tab>#tasks-section{
+      box-sizing:border-box;
+      display:block;
+      width:100%;
+      max-width:100%;
+      margin:0;
+      padding:30px;
+    }
+    @media(max-width:650px){
+      .dashboard-tab>#finance-section,
+      .dashboard-tab>#tasks-section{padding:20px 16px}
+    }
+
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
