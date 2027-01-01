@@ -533,6 +533,8 @@ function renderFinance() {
   document.querySelector("#overview-business-net").textContent=financeMoney(businessNet);
   document.querySelector("#overview-flipping-net").textContent=financeMoney(flippingNet);
   document.querySelector("#overview-owner-capital").textContent=financeMoney(ownerNet);
+  const stockMarketValue=investmentHoldings.filter(function(item){return item.asset_type==="stock";}).reduce(function(sum,item){return sum+Number(item.quantity)*Number(item.current_price);},0);
+  document.querySelector("#overview-stock-value").textContent=financeMoney(stockMarketValue);
 }
 async function loadFinancials() {
   if(!currentUserId) return;
