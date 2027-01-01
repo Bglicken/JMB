@@ -399,6 +399,141 @@
       .dashboard-tab>#tasks-section{padding:20px 16px}
     }
 
+
+    /* JM dashboard refinement — restrained business UI, presentation only. */
+    :root{
+      --jm-ink:#202c38;
+      --jm-muted:#6b7885;
+      --jm-line:#e2e7eb;
+      --jm-surface:#ffffff;
+      --jm-canvas:#f5f6f7;
+      --jm-accent:#315d7b;
+      --jm-accent-soft:#edf2f5;
+    }
+    body{background:var(--jm-canvas);color:var(--jm-ink)}
+    .portal-wrap{width:min(1160px,calc(100% - 48px));margin:30px auto 52px}
+    #dashboard-panel{padding:30px;border:1px solid var(--jm-line);border-radius:10px;background:var(--jm-surface);box-shadow:0 2px 10px rgba(22,38,52,.035)}
+    .portal-dashboard-head{
+      padding:4px 0 22px;margin:0 0 24px;overflow:visible;
+      border:0;border-bottom:1px solid var(--jm-line);border-radius:0;
+      background:transparent;box-shadow:none
+    }
+    .portal-dashboard-head:after{display:none}
+    .portal-dashboard-head .portal-kicker{color:var(--jm-accent)}
+    .portal-dashboard-head h1{color:var(--jm-ink);font-size:30px;letter-spacing:-.045em}
+    .portal-dashboard-head .portal-owner{color:var(--jm-muted)}
+    .portal-dashboard-head #sign-out{background:#fff;color:#465563;border:1px solid var(--jm-line);border-radius:6px}
+    .portal-dashboard-head #sign-out:hover{background:#f5f7f8}
+    .portal-brand .brand-mark{border-radius:5px;box-shadow:none}
+    .portal-menu>summary{border-color:var(--jm-line);border-radius:6px;background:#fff}
+    .portal-menu>summary span{background:#465563}
+    .portal-menu-panel{border-color:var(--jm-line);border-radius:7px;box-shadow:0 8px 22px rgba(22,38,52,.09)}
+    .overview-section{padding:24px;border:1px solid var(--jm-line);border-radius:8px;background:#fff;box-shadow:none}
+    .overview-heading h2{font-size:23px;letter-spacing:-.035em;color:var(--jm-ink)}
+    .overview-grid{gap:12px;margin-top:18px}
+    .overview-card{
+      min-height:104px;padding:16px 17px;border:1px solid var(--jm-line);border-radius:7px;
+      background:#fff;box-shadow:none;transition:border-color .16s ease,background .16s ease
+    }
+    .overview-card[data-nav-section]:hover{transform:none;border-color:#aebdc8;box-shadow:none;background:#fafbfc}
+    .overview-card span{font-size:10px;letter-spacing:.055em;color:#687684}
+    .overview-card strong{margin-top:10px;color:#263746;font-size:23px;letter-spacing:-.04em}
+    .overview-card small{color:#87929b}
+    .overview-card:first-child{
+      min-height:104px;padding:16px 18px;display:flex;justify-content:center;
+      border:1px solid #d8e1e7;background:#f1f5f7;box-shadow:none
+    }
+    .overview-card:first-child:after{display:none}
+    .overview-card:first-child span,.overview-card:first-child small{color:#607384}
+    .overview-card:first-child strong{color:#1f3e55;font-size:27px}
+    .today-todo{margin-top:22px;padding-top:20px;border-color:var(--jm-line)}
+    .today-todo-heading h3{font-size:18px;letter-spacing:-.025em;color:var(--jm-ink)}
+    .today-view-all{color:var(--jm-accent);font-size:11px}
+    .today-undated-heading{margin-top:18px;color:#586875;font-size:12px}
+    .today-task-link{padding:12px 8px;border-radius:0;border-bottom:1px solid #edf0f2;color:#2b3b49}
+    .today-task-link:hover{background:#f7f9fa}
+    .today-task-link:hover .today-task-name{color:var(--jm-accent)}
+    .today-task-name{font-size:12px;font-weight:650}
+    .today-task-meta{color:#7d8993}
+    .today-in-progress .today-task-link{background:#f6f8f9;border-left:2px solid #64849a;padding-left:10px}
+    .dashboard-tab{border:1px solid var(--jm-line);border-radius:7px;box-shadow:none;background:#fff}
+    .dashboard-tab>summary{padding:18px 20px;background:#fff}
+    .dashboard-tab>summary:hover,.dashboard-tab[open]>summary{background:#f8f9fa}
+    .dashboard-tab>summary span{font-size:14px;font-weight:650;color:#2b3945}
+    .dashboard-tab>summary small{color:#7a8791}
+    .dashboard-tab>.finance-section,.dashboard-tab>.tasks-section{border-top:1px solid var(--jm-line)}
+    .tasks-section,.finance-section{box-shadow:none;background:#fff}
+    .tasks-heading h2,.finance-heading h2{font-size:24px;letter-spacing:-.035em;color:#263746}
+    .tasks-heading,.finance-heading{margin-bottom:22px}
+    .task-stats>div,.finance-metric{border:1px solid var(--jm-line);border-radius:7px;background:#fafbfc;box-shadow:none}
+    .task-stats strong,.finance-metric strong{color:#263746}
+    .task-toolbar{border-color:var(--jm-line)}
+    .task-filter{border-radius:5px}
+    .task-filter.is-active{background:#edf2f5;border-color:#d4dfe6;color:#294c64}
+    .task-row{border-radius:4px;border-bottom:1px solid #edf0f2}
+    .task-row:hover{background:#f8f9fa}
+    .task-row-actions button,.finance-delete,.investment-actions button{
+      border-radius:5px;box-shadow:none
+    }
+    .finance-subheading{border-color:var(--jm-line)}
+    .finance-table-wrap{border:1px solid var(--jm-line);border-radius:7px;box-shadow:none}
+    .finance-table th{background:#f5f7f8;color:#63717d}
+    .finance-table tbody tr:hover td{background:#fafbfc}
+    .owner-capital-card,.investment-owner-card{border:1px solid var(--jm-line);border-radius:7px;background:#fff}
+    .investment-type-pill{border-radius:3px}
+    .portal-button,.finance-button,.task-cancel{border-radius:5px;box-shadow:none}
+    .portal-button:hover,.finance-button:hover,.task-cancel:hover{transform:none}
+    .task-modal-card,.finance-modal-card{border:1px solid #dce3e8;border-radius:9px;box-shadow:0 18px 55px rgba(18,34,48,.16)}
+    :focus-visible{outline:2px solid rgba(49,93,123,.55);outline-offset:2px}
+    @media(max-width:760px){
+      .portal-wrap{width:calc(100% - 28px);margin:18px auto 34px}
+      #dashboard-panel{padding:18px}
+      .portal-dashboard-head{padding-bottom:18px;margin-bottom:18px}
+      .overview-section{padding:19px}
+    }
+    @media(max-width:480px){
+      .portal-dashboard-head h1{font-size:26px}
+      .overview-card:first-child strong{font-size:24px}
+    }
+    @media(prefers-color-scheme:dark){
+      body{background:#101820}
+      #dashboard-panel{background:#17232d;border-color:#2c3943;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+      .portal-dashboard-head{background:transparent;border-color:#34424d}
+      .portal-dashboard-head h1{color:#edf2f5}
+      .portal-dashboard-head .portal-kicker{color:#9bb9cc}
+      .portal-dashboard-head .portal-owner{color:#aab7c0}
+      .portal-dashboard-head #sign-out,.portal-menu>summary{background:#1c2a35;border-color:#394955;color:#dbe4e9}
+      .portal-menu>summary span{background:#dbe4e9}
+      .portal-menu-panel{background:#1b2934;border-color:#394955}
+      .portal-menu-panel a,.portal-menu-panel button{color:#d2dce2}
+      .overview-section,.dashboard-tab,.tasks-section,.finance-section{background:#17232d;border-color:#34424d}
+      .overview-heading h2,.tasks-heading h2,.finance-heading h2,.today-todo-heading h3{color:#e8eef2}
+      .overview-card{background:#1b2a35;border-color:#344651}
+      .overview-card span,.overview-card small{color:#a6b4be}
+      .overview-card strong{color:#edf2f5}
+      .overview-card:first-child{background:#203442;border-color:#3a5363}
+      .overview-card:first-child span,.overview-card:first-child small{color:#b2c4d0}
+      .overview-card:first-child strong{color:#e5f0f6}
+      .today-todo{border-color:#34424d}
+      .today-task-link{background:transparent;color:#e1e9ee;border-color:#34424d}
+      .today-task-link:hover,.today-in-progress .today-task-link{background:#1d303d}
+      .today-task-meta,.today-task-empty,.today-undated-heading{color:#a0afb9}
+      .today-view-all{color:#9fc4dc}
+      .dashboard-tab>summary{background:#1a2833}
+      .dashboard-tab>summary:hover,.dashboard-tab[open]>summary{background:#20303c}
+      .dashboard-tab>summary span{color:#e5edf2}
+      .dashboard-tab>summary small{color:#a2b0ba}
+      .task-stats>div,.finance-metric,.owner-capital-card,.investment-owner-card{background:#1c2b36;border-color:#344651}
+      .task-stats strong,.finance-metric strong,.owner-capital-card h4,.owner-capital-values strong,.investment-owner-card strong{color:#e5edf2}
+      .task-toolbar,.finance-subheading{border-color:#34424d}
+      .task-row:hover{background:#1d2c37}
+      .finance-table-wrap{border-color:#34424d}
+      .finance-table th{background:#20303b;color:#b2c0c9}
+      .finance-table td{background:#17232d;border-color:#34424d;color:#d1dbe1}
+      .finance-table tbody tr:hover td{background:#1d2c37}
+      .task-modal-card,.finance-modal-card{background:#1b2934;border-color:#3a4b58}
+      .task-detail-actions .task-cancel{background:#263642;color:#dce5ea}
+    }
   </style>
   <script type="module" src="../assets/portal.js"></script>
 </head>
