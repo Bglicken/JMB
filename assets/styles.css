@@ -92,3 +92,16 @@
     background:linear-gradient(118deg,#0d1e2d 0%,#173d5b 68%,#245d84 100%);
   }
 }
+
+
+/* Softer text selection in dark mode. */
+@media(prefers-color-scheme:dark){
+  ::selection{
+    background:rgba(87,145,185,.38);
+    color:#f3f7fa;
+  }
+  ::-moz-selection{
+    background:rgba(87,145,185,.38);
+    color:#f3f7fa;
+  }
+}
