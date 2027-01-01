@@ -215,3 +215,23 @@ h1,h2{font-family:var(--serif);letter-spacing:-.065em;font-weight:650}h1{font-si
 .theme-switcher button[data-theme-choice="light"],.theme-switcher button[data-theme-choice="dark"]{width:29px;padding:5px}
 .theme-switcher button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:800px){.primary-nav .theme-switcher{margin-top:0}}
+
+
+/* Single lightbulb control with an anchored three-option theme menu. */
+.theme-control{position:relative;display:flex;align-items:center}
+.theme-toggle{appearance:none;display:grid;place-items:center;width:36px;height:36px;padding:8px;border:1px solid transparent;border-radius:50%;background:transparent;color:#4d5b66;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.theme-toggle:hover,.theme-toggle[aria-expanded="true"]{background:#f0f3f5;border-color:#e1e6ea;color:#151b22}
+.theme-toggle:focus-visible{outline:2px solid #3979a8;outline-offset:3px}
+.theme-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme-control .theme-switcher{position:absolute;top:calc(100% + 10px);right:0;z-index:20;box-shadow:0 8px 28px rgba(15,25,35,.14)}
+.theme-control .theme-switcher[hidden]{display:none}
+@media(max-width:800px){
+  .theme-control{align-self:flex-start}
+  .theme-control .theme-switcher{top:50%;right:auto;left:calc(100% + 10px);transform:translateY(-50%)}
+}
+:root[data-theme="dark"] .theme-toggle{color:#c0cbd4}
+:root[data-theme="dark"] .theme-toggle:hover,:root[data-theme="dark"] .theme-toggle[aria-expanded="true"]{background:#203344;border-color:#3a4b5a;color:#fff}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="system"] .theme-toggle{color:#c0cbd4}
+  :root[data-theme="system"] .theme-toggle:hover,:root[data-theme="system"] .theme-toggle[aria-expanded="true"]{background:#203344;border-color:#3a4b5a;color:#fff}
+}
